@@ -1,0 +1,72 @@
+import {
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  useFonts as useInterFonts,
+} from '@expo-google-fonts/inter';
+import {
+  SpaceGrotesk_500Medium,
+  SpaceGrotesk_700Bold,
+  useFonts as useSpaceFonts,
+} from '@expo-google-fonts/space-grotesk';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { hydrateStore, useStore } from '../src/store';
+import { colors } from '../src/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export default function RootLayout() {
+  const [interLoaded] = useInterFonts({
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+  });
+  const [spaceLoaded] = useSpaceFonts({
+    SpaceGrotesk_500Medium,
+    SpaceGrotesk_700Bold,
+  });
+  const hydrated = useStore((state) => state.hydrated);
+  const session = useStore((state) => state.session);
+  const fontsReady = interLoaded && spaceLoaded;
+
+  useEffect(() => {
+    hydrateStore(useStore).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (fontsReady && hydrated) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsReady, hydrated]);
+
+  if (!fontsReady || !hydrated) return null;
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ink }}>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.ink },
+        }}
+      >
+        <Stack.Screen name="index" />
+        <Stack.Protected guard={!session}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={!!session}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="game/wheel" />
+          <Stack.Screen name="game/slots" />
+          <Stack.Screen name="game/color" />
+          <Stack.Screen name="game/crash" />
+          <Stack.Screen name="game/coinflip" />
+          <Stack.Screen name="deposit" options={{ presentation: 'modal' }} />
+          <Stack.Screen name="withdraw" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+      </Stack>
+    </GestureHandlerRootView>
+  );
+}
