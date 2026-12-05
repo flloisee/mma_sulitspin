@@ -13,8 +13,12 @@ export function rollColorDice(rng: () => number): ColorId[] {
   });
 }
 
-export function rollColors(pick: ColorId, rng: () => number): ColorResult {
-  const dice = rollColorDice(rng);
+export function rollColors(
+  pick: ColorId,
+  rng: () => number,
+  favorable = false,
+): ColorResult {
+  const dice = favorable ? [pick, pick, pick] : rollColorDice(rng);
   const matches = dice.filter((color) => color === pick).length;
   return { dice, matches, multiplier: COLOR_PAYOUTS[matches] ?? 0 };
 }

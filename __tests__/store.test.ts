@@ -212,9 +212,14 @@ describe('settings and reset', () => {
     const { store } = setup();
     store.getState().register('09171236789');
     store.getState().deposit(500, 'GCash');
+    const round = store.getState().beginRound({ game: 'wheel', stake: 10, payout: 0 });
+    if ('error' in round) throw new Error('round did not start');
+    store.getState().finishRound(round.id);
+    expect(store.getState().wallet.roundsPlayed).toBe(1);
     await store.getState().resetDemo();
     expect(store.getState().session).toBeNull();
     expect(store.getState().wallet.balance).toBe(0);
+    expect(store.getState().wallet.roundsPlayed).toBe(0);
     expect(store.getState().ledger).toEqual([]);
     await flush();
     expect(store.getState().settings).toEqual({ haptics: true, hideBalance: false });

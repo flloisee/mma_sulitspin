@@ -12,6 +12,7 @@ import Animated, {
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Chip, Text } from '../../src/components/ui';
+import { isBeginnerRound } from '../../src/games/config';
 import { flipCoin, type CoinSide } from '../../src/games/coinflip';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
@@ -39,7 +40,8 @@ export default function CoinFlip() {
 
   const toss = () => {
     if (busy) return;
-    const outcome = flipCoin(pick, Math.random);
+    const favorable = isBeginnerRound(useStore.getState().wallet.roundsPlayed);
+    const outcome = flipCoin(pick, Math.random, favorable);
     const payout = Math.floor(stake * outcome.multiplier);
     const begun = useStore.getState().beginRound({ game: 'coinflip', stake, payout });
     if ('error' in begun) {

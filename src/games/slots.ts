@@ -10,7 +10,11 @@ export function randomSlotSymbol(rng: () => number): SlotSymbolId {
   return pickWeighted(SLOT_SYMBOLS, rng).id;
 }
 
-export function spinSlots(rng: () => number): SlotsResult {
+export function spinSlots(rng: () => number, favorable = false): SlotsResult {
+  if (favorable) {
+    const best = SLOT_SYMBOLS.reduce((a, b) => (b.payout > a.payout ? b : a));
+    return { symbols: [best.id, best.id, best.id], multiplier: best.payout };
+  }
   const spin = () => pickWeighted(SLOT_SYMBOLS, rng);
   const symbols = [spin(), spin(), spin()] as const;
   const first = symbols[0];

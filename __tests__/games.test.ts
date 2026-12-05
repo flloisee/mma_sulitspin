@@ -9,6 +9,7 @@ import {
   CRASH_GROWTH_PER_SECOND,
   SLOT_SYMBOLS,
   WHEEL_SEGMENTS,
+  isBeginnerRound,
 } from '../src/games/config';
 
 function seeded(seed: number): () => number {
@@ -158,5 +159,31 @@ describe('coin flip', () => {
     }
     expect(total / rounds).toBeGreaterThan(0.93);
     expect(total / rounds).toBeLessThan(0.95);
+  });
+});
+
+describe('beginner rounds', () => {
+  test('every game returns its best outcome when favorable', () => {
+    expect(spinWheel(() => 0.9, true).multiplier).toBe(50);
+    expect(spinSlots(() => 0.9, true)).toEqual({
+      symbols: ['seven', 'seven', 'seven'],
+      multiplier: 250,
+    });
+    expect(rollColors('blue', () => 0.9, true)).toEqual({
+      dice: ['blue', 'blue', 'blue'],
+      matches: 3,
+      multiplier: 4,
+    });
+    expect(sampleCrashPoint(() => 0.9, true)).toBe(CRASH_CAP);
+    expect(flipCoin('tails', () => 0.9, true)).toEqual({
+      side: 'tails',
+      win: true,
+      multiplier: 2,
+    });
+  });
+
+  test('the favor lasts ten rounds', () => {
+    expect(isBeginnerRound(9)).toBe(true);
+    expect(isBeginnerRound(10)).toBe(false);
   });
 });

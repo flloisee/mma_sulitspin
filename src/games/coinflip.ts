@@ -8,8 +8,12 @@ export interface CoinResult {
   multiplier: number;
 }
 
-export function flipCoin(pick: CoinSide, rng: () => number): CoinResult {
-  const win = rng() < COINFLIP_WIN_CHANCE;
+export function flipCoin(
+  pick: CoinSide,
+  rng: () => number,
+  favorable = false,
+): CoinResult {
+  const win = favorable || rng() < COINFLIP_WIN_CHANCE;
   return {
     side: win ? pick : pick === 'heads' ? 'tails' : 'heads',
     win,
