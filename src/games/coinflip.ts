@@ -11,9 +11,9 @@ export interface CoinResult {
 export function flipCoin(
   pick: CoinSide,
   rng: () => number,
-  favorable = false,
+  bestChance = 0,
 ): CoinResult {
-  const win = favorable || rng() < COINFLIP_WIN_CHANCE;
+  const win = rng() < (bestChance > 0 ? bestChance : COINFLIP_WIN_CHANCE);
   return {
     side: win ? pick : pick === 'heads' ? 'tails' : 'heads',
     win,

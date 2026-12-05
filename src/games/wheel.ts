@@ -6,8 +6,8 @@ export interface WheelResult {
   multiplier: number;
 }
 
-export function spinWheel(rng: () => number, favorable = false): WheelResult {
-  if (favorable) {
+export function spinWheel(rng: () => number, bestChance = 0): WheelResult {
+  if (bestChance > 0 && rng() < bestChance) {
     const best = WHEEL_SEGMENTS.reduce((a, b) => (b.multiplier > a.multiplier ? b : a));
     return { index: WHEEL_SEGMENTS.indexOf(best), multiplier: best.multiplier };
   }

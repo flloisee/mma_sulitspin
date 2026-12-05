@@ -14,7 +14,7 @@ import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
 import { multiplierText } from '../../src/format';
-import { isBeginnerRound, WHEEL_SEGMENTS } from '../../src/games/config';
+import { beginnerBestChance, WHEEL_SEGMENTS } from '../../src/games/config';
 import { spinWheel } from '../../src/games/wheel';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
@@ -75,8 +75,8 @@ export default function Wheel() {
 
   const spin = () => {
     if (busy) return;
-    const favorable = isBeginnerRound(useStore.getState().wallet.roundsPlayed);
-    const outcome = spinWheel(Math.random, favorable);
+    const bestChance = beginnerBestChance(useStore.getState().wallet.roundsPlayed);
+    const outcome = spinWheel(Math.random, bestChance);
     const payout = Math.floor(stake * outcome.multiplier);
     const begun = useStore.getState().beginRound({ game: 'wheel', stake, payout });
     if ('error' in begun) {

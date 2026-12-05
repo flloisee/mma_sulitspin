@@ -6,8 +6,8 @@ import {
 
 // The 4% instant crash is drawn separately from the curve sample. Folding it
 // into 0.96/u as well would double-count the house edge and drop RTP to ~88%.
-export function sampleCrashPoint(rng: () => number, favorable = false): number {
-  if (favorable) return CRASH_CAP;
+export function sampleCrashPoint(rng: () => number, bestChance = 0): number {
+  if (bestChance > 0 && rng() < bestChance) return CRASH_CAP;
   if (rng() < CRASH_INSTANT_CHANCE) return 1;
   const u = Math.max(rng(), 0.000001);
   return Math.min(CRASH_CAP, Math.max(1, 1 / u));

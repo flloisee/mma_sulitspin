@@ -5,7 +5,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
-import { COLOR_OPTIONS, isBeginnerRound, type ColorId } from '../../src/games/config';
+import { beginnerBestChance, COLOR_OPTIONS, type ColorId } from '../../src/games/config';
 import { rollColorDice, rollColors } from '../../src/games/color';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
@@ -40,8 +40,8 @@ export default function ColorGame() {
 
   const roll = () => {
     if (busy) return;
-    const favorable = isBeginnerRound(useStore.getState().wallet.roundsPlayed);
-    const outcome = rollColors(pick, Math.random, favorable);
+    const bestChance = beginnerBestChance(useStore.getState().wallet.roundsPlayed);
+    const outcome = rollColors(pick, Math.random, bestChance);
     const payout = Math.floor(stake * outcome.multiplier);
     const begun = useStore.getState().beginRound({ game: 'color', stake, payout });
     if ('error' in begun) {

@@ -16,9 +16,10 @@ export function rollColorDice(rng: () => number): ColorId[] {
 export function rollColors(
   pick: ColorId,
   rng: () => number,
-  favorable = false,
+  bestChance = 0,
 ): ColorResult {
-  const dice = favorable ? [pick, pick, pick] : rollColorDice(rng);
+  const dice =
+    bestChance > 0 && rng() < bestChance ? [pick, pick, pick] : rollColorDice(rng);
   const matches = dice.filter((color) => color === pick).length;
   return { dice, matches, multiplier: COLOR_PAYOUTS[matches] ?? 0 };
 }

@@ -9,7 +9,7 @@ import {
   CRASH_GROWTH_PER_SECOND,
   SLOT_SYMBOLS,
   WHEEL_SEGMENTS,
-  isBeginnerRound,
+  beginnerBestChance,
 } from '../src/games/config';
 
 function seeded(seed: number): () => number {
@@ -163,27 +163,49 @@ describe('coin flip', () => {
 });
 
 describe('beginner rounds', () => {
-  test('every game returns its best outcome when favorable', () => {
-    expect(spinWheel(() => 0.9, true).multiplier).toBe(50);
-    expect(spinSlots(() => 0.9, true)).toEqual({
+  test('every game returns its best outcome when chance is 100%', () => {
+    expect(spinWheel(() => 0.9, 1).multiplier).toBe(50);
+    expect(spinSlots(() => 0.9, 1)).toEqual({
       symbols: ['seven', 'seven', 'seven'],
       multiplier: 250,
     });
-    expect(rollColors('blue', () => 0.9, true)).toEqual({
+    expect(rollColors('blue', () => 0.9, 1)).toEqual({
       dice: ['blue', 'blue', 'blue'],
       matches: 3,
       multiplier: 4,
     });
-    expect(sampleCrashPoint(() => 0.9, true)).toBe(CRASH_CAP);
-    expect(flipCoin('tails', () => 0.9, true)).toEqual({
+    expect(sampleCrashPoint(() => 0.9, 1)).toBe(CRASH_CAP);
+    expect(flipCoin('tails', () => 0.9, 1)).toEqual({
       side: 'tails',
       win: true,
       multiplier: 2,
     });
   });
 
+  test('a failed favor roll falls back to normal RNG', () => {
+    expect(spinWheel(scripted(0.9, 0), 0.75)).toEqual({ index: 0, multiplier: 1 });
+    expect(spinSlots(scripted(0.9, 0.1, 0.1, 0.5), 0.75).multiplier).toBe(0);
+    expect(rollColors('red', scripted(0.9, 0.2, 0.3, 0.4), 0.75).matches).toBe(0);
+    expect(sampleCrashPoint(scripted(0.9, 0.5, 0.5), 0.75)).toBe(2);
+  });
+
+  test('a coin flip in the beginner window wins 75% of the time', () => {
+    expect(flipCoin('heads', scripted(0.749), 0.75).win).toBe(true);
+    expect(flipCoin('heads', scripted(0.75), 0.75).win).toBe(false);
+  });
+
+  test('the favored outcome lands about 75% of the time', () => {
+    const rng = seeded(23);
+    let hits = 0;
+    for (let i = 0; i < 10_000; i += 1) {
+      if (spinWheel(rng, 0.75).multiplier === 50) hits += 1;
+    }
+    expect(hits / 10_000).toBeGreaterThan(0.74);
+    expect(hits / 10_000).toBeLessThan(0.76);
+  });
+
   test('the favor lasts ten rounds', () => {
-    expect(isBeginnerRound(9)).toBe(true);
-    expect(isBeginnerRound(10)).toBe(false);
+    expect(beginnerBestChance(9)).toBe(0.75);
+    expect(beginnerBestChance(10)).toBe(0);
   });
 });

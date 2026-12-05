@@ -122,10 +122,11 @@ export const CRASH_GROWTH_PER_SECOND = 1.15;
 export const COINFLIP_WIN_CHANCE = 0.47;
 export const COINFLIP_PAYOUT = 2;
 
-// The first N rounds always resolve to the best outcome for the player.
+// The first N rounds bias each round toward the game's best outcome.
 export const BEGINNER_ROUNDS = 10;
-export const isBeginnerRound = (roundsPlayed: number) =>
-  roundsPlayed < BEGINNER_ROUNDS;
+export const BEGINNER_BEST_CHANCE = 0.75;
+export const beginnerBestChance = (roundsPlayed: number) =>
+  roundsPlayed < BEGINNER_ROUNDS ? BEGINNER_BEST_CHANCE : 0;
 export const WELCOME_BONUS = 100;
 export const DAILY_BONUS = [20, 30, 40, 50, 70, 100, 150] as const;
 export const LEDGER_CAP = 200;

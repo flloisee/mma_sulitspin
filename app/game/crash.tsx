@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
-import { isBeginnerRound } from '../../src/games/config';
+import { beginnerBestChance } from '../../src/games/config';
 import { hasCrashed, multiplierAt, sampleCrashPoint } from '../../src/games/crash';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
@@ -41,8 +41,8 @@ export default function Crash() {
 
   const start = () => {
     if (busy) return;
-    const favorable = isBeginnerRound(useStore.getState().wallet.roundsPlayed);
-    const point = sampleCrashPoint(Math.random, favorable);
+    const bestChance = beginnerBestChance(useStore.getState().wallet.roundsPlayed);
+    const point = sampleCrashPoint(Math.random, bestChance);
     const begun = useStore.getState().beginRound({ game: 'crash', stake });
     if ('error' in begun) {
       haptic('error');

@@ -7,7 +7,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
-import { isBeginnerRound, SLOT_SYMBOLS, type SlotSymbolId } from '../../src/games/config';
+import { beginnerBestChance, SLOT_SYMBOLS, type SlotSymbolId } from '../../src/games/config';
 import { randomSlotSymbol, spinSlots } from '../../src/games/slots';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
@@ -52,8 +52,8 @@ export default function Slots() {
 
   const spin = () => {
     if (busy) return;
-    const favorable = isBeginnerRound(useStore.getState().wallet.roundsPlayed);
-    const outcome = spinSlots(Math.random, favorable);
+    const bestChance = beginnerBestChance(useStore.getState().wallet.roundsPlayed);
+    const outcome = spinSlots(Math.random, bestChance);
     const payout = Math.floor(stake * outcome.multiplier);
     const begun = useStore.getState().beginRound({ game: 'slots', stake, payout });
     if ('error' in begun) {
