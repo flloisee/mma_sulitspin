@@ -25,8 +25,6 @@ export const fonts = {
 
 export const radius = { sm: 12, md: 16, lg: 24, pill: 999 } as const;
 
-export const spacing = (n: number) => n * 4;
-
 export const typeScale = {
   display: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34 },
   title: { fontFamily: fonts.display, fontSize: 20, lineHeight: 26 },

@@ -15,8 +15,7 @@ import { Button, Card, Text } from '../src/components/ui';
 import { haptic } from '../src/haptics';
 import { useStore } from '../src/store';
 import { colors, radius } from '../src/theme';
-
-const MOBILE = /^09\d{9}$/;
+import { isValidMobile } from '../src/validation';
 
 export default function Onboarding() {
   const register = useStore((state) => state.register);
@@ -26,14 +25,14 @@ export default function Onboarding() {
   const [showPassword, setShowPassword] = useState(false);
   const [touched, setTouched] = useState({ mobile: false, password: false });
 
-  const mobileError = touched.mobile && !MOBILE.test(mobile) ? 'Enter an 11-digit number starting with 09.' : null;
+  const mobileError = touched.mobile && !isValidMobile(mobile) ? 'Enter an 11-digit number starting with 09.' : null;
   const passwordError =
     touched.password && password.length < 8 ? 'Use at least 8 characters.' : null;
-  const valid = MOBILE.test(mobile) && password.length >= 8 && adult;
+  const valid = isValidMobile(mobile) && password.length >= 8 && adult;
 
   const submit = () => {
     setTouched({ mobile: true, password: true });
-    if (MOBILE.test(mobile) && password.length >= 8 && adult) {
+    if (isValidMobile(mobile) && password.length >= 8 && adult) {
       haptic('success');
       register(mobile);
       router.replace('/(tabs)');

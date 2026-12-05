@@ -6,6 +6,10 @@ export interface SlotsResult {
   multiplier: number;
 }
 
+export function randomSlotSymbol(rng: () => number): SlotSymbolId {
+  return pickWeighted(SLOT_SYMBOLS, rng).id;
+}
+
 export function spinSlots(rng: () => number): SlotsResult {
   const spin = () => pickWeighted(SLOT_SYMBOLS, rng);
   const symbols = [spin(), spin(), spin()] as const;

@@ -14,6 +14,8 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { VipToast } from '../src/components/VipToast';
 import { hydrateStore, useStore } from '../src/store';
 import { colors } from '../src/theme';
 
@@ -45,28 +47,31 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ink }}>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.ink },
-        }}
-      >
-        <Stack.Screen name="index" />
-        <Stack.Protected guard={!session}>
-          <Stack.Screen name="onboarding" />
-        </Stack.Protected>
-        <Stack.Protected guard={!!session}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="game/wheel" />
-          <Stack.Screen name="game/slots" />
-          <Stack.Screen name="game/color" />
-          <Stack.Screen name="game/crash" />
-          <Stack.Screen name="game/coinflip" />
-          <Stack.Screen name="deposit" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="withdraw" options={{ presentation: 'modal' }} />
-        </Stack.Protected>
-      </Stack>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.ink },
+          }}
+        >
+          <Stack.Screen name="index" />
+          <Stack.Protected guard={!session}>
+            <Stack.Screen name="onboarding" />
+          </Stack.Protected>
+          <Stack.Protected guard={!!session}>
+            <Stack.Screen name="(tabs)" />
+            <Stack.Screen name="game/wheel" />
+            <Stack.Screen name="game/slots" />
+            <Stack.Screen name="game/color" />
+            <Stack.Screen name="game/crash" />
+            <Stack.Screen name="game/coinflip" />
+            <Stack.Screen name="deposit" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="withdraw" options={{ presentation: 'modal' }} />
+          </Stack.Protected>
+        </Stack>
+        <VipToast />
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }

@@ -6,7 +6,7 @@ import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
 import { COLOR_OPTIONS, type ColorId } from '../../src/games/config';
-import { rollColors } from '../../src/games/color';
+import { rollColorDice, rollColors } from '../../src/games/color';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
 import { useStore, type Txn } from '../../src/store';
@@ -16,12 +16,6 @@ const INITIAL: ColorId[] = ['red', 'blue', 'green'];
 
 function colorOf(id: ColorId) {
   return COLOR_OPTIONS.find((option) => option.id === id) ?? COLOR_OPTIONS[0]!;
-}
-
-function randomDice(): ColorId[] {
-  return [0, 1, 2].map(
-    () => COLOR_OPTIONS[Math.floor(Math.random() * COLOR_OPTIONS.length)]!.id,
-  );
 }
 
 export default function ColorGame() {
@@ -70,7 +64,7 @@ export default function ColorGame() {
       return;
     }
 
-    timers.setIntervalSafe(() => setDice(randomDice()), 80);
+    timers.setIntervalSafe(() => setDice(rollColorDice(Math.random)), 80);
     timers.setTimeoutSafe(() => {
       timers.clearIntervalSafe();
       setDice(outcome.dice);

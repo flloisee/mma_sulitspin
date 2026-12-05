@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
-import { multiplierAt, sampleCrashPoint } from '../../src/games/crash';
+import { hasCrashed, multiplierAt, sampleCrashPoint } from '../../src/games/crash';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
 import { useStore, type Txn } from '../../src/store';
@@ -65,7 +65,7 @@ export default function Crash() {
       const elapsed = Date.now() - current.startedAt;
       const value = multiplierAt(elapsed, current.point);
       setMultiplier(value);
-      if (value >= current.point) crashNow();
+      if (hasCrashed(elapsed, current.point)) crashNow();
     }, 80);
   };
 
@@ -74,7 +74,7 @@ export default function Crash() {
     if (!current || !busy) return;
     const elapsed = Date.now() - current.startedAt;
     const value = multiplierAt(elapsed, current.point);
-    if (value >= current.point) {
+    if (hasCrashed(elapsed, current.point)) {
       crashNow();
       return;
     }

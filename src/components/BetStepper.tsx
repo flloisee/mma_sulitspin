@@ -20,7 +20,7 @@ export function BetStepper({
   disabled?: boolean;
 }) {
   const { min, max } = GAME_CONFIG[game];
-  const balance = useStoreBalance();
+  const balance = useStore((state) => state.wallet.balance);
   const top = Math.min(max, Math.max(min, balance));
   const step = value >= 1000 ? 100 : value >= 100 ? 50 : 10;
 
@@ -75,10 +75,6 @@ export function BetStepper({
       </View>
     </View>
   );
-}
-
-function useStoreBalance() {
-  return useStore((state) => state.wallet.balance);
 }
 
 const styles = StyleSheet.create({

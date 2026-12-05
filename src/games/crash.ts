@@ -16,7 +16,8 @@ export function multiplierAt(elapsedMs: number, crashPoint: number): number {
   const curve = Math.floor(
     Math.pow(CRASH_GROWTH_PER_SECOND, Math.max(0, elapsedMs) / 1000) * 100,
   ) / 100;
-  return Math.min(curve, Math.floor(crashPoint * 100) / 100);
+  // Cap at the exact point: flooring here would leave `hasCrashed` false forever.
+  return Math.min(curve, crashPoint);
 }
 
 export function hasCrashed(elapsedMs: number, crashPoint: number): boolean {

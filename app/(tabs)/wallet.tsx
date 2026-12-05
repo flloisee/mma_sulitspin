@@ -24,6 +24,7 @@ function Stat({ label, value }: { label: string; value: string }) {
 export default function WalletScreen() {
   const wallet = useStore((state) => state.wallet);
   const ledger = useStore((state) => state.ledger);
+  const hidden = useStore((state) => state.settings.hideBalance);
 
   const groups: { key: string; txns: Txn[] }[] = [];
   for (const txn of ledger) {
@@ -48,8 +49,12 @@ export default function WalletScreen() {
         <Text variant="label" style={styles.muted}>
           Available demo balance
         </Text>
-        <Text variant="display" style={styles.balance}>
-          {peso(wallet.balance)}
+        <Text
+          variant="display"
+          style={styles.balance}
+          accessibilityLabel={hidden ? 'Balance hidden' : peso(wallet.balance)}
+        >
+          {hidden ? '₱••••' : peso(wallet.balance)}
         </Text>
         <View style={styles.actions}>
           <Button

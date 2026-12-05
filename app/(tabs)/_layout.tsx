@@ -1,6 +1,5 @@
 import { Tabs } from 'expo-router';
 import { StyleSheet, Text, View } from 'react-native';
-import { VipToast } from '../../src/components/VipToast';
 import { colors } from '../../src/theme';
 
 function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
@@ -58,7 +57,6 @@ export default function TabsLayout() {
           }}
         />
       </Tabs>
-      <VipToast />
     </View>
   );
 }

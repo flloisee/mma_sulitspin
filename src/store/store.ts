@@ -1,13 +1,14 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
+import { bonusAmount, nextBonusStreak } from '../bonus';
 import {
-  DAILY_BONUS,
   GAME_CONFIG,
   LEDGER_CAP,
   WELCOME_BONUS,
   type GameId,
 } from '../games/config';
-import { dayBeforeKey, localDateKey } from '../time';
+import { localDateKey } from '../time';
+import { isValidMobile } from '../validation';
 
 export interface PendingRound {
   id: string;
@@ -130,7 +131,7 @@ export function createSulitspinStore(
         hydrated: false,
 
         register: (mobile) => {
-          if (!/^09\d{9}$/.test(mobile)) throw new Error('Invalid mobile number');
+          if (!isValidMobile(mobile)) throw new Error('Invalid mobile number');
           if (get().session) throw new Error('Already registered');
           const at = now();
           const bonus: Txn = {
@@ -160,11 +161,8 @@ export function createSulitspinStore(
           if (wallet.lastBonusKey === today) {
             return { amount: 0, streak: wallet.bonusStreak };
           }
-          const streak =
-            wallet.lastBonusKey === dayBeforeKey(at)
-              ? (wallet.bonusStreak % 7) + 1
-              : 1;
-          const amount = DAILY_BONUS[streak - 1] ?? DAILY_BONUS[0];
+          const streak = nextBonusStreak(wallet.lastBonusKey, wallet.bonusStreak, at);
+          const amount = bonusAmount(streak);
           const balance = wallet.balance + amount;
           const txn: Txn = {
             id: newId('bonus'),

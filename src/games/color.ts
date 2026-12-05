@@ -6,12 +6,15 @@ export interface ColorResult {
   multiplier: number;
 }
 
-export function rollColors(pick: ColorId, rng: () => number): ColorResult {
-  const dice: ColorId[] = [];
-  for (let i = 0; i < COLOR_DICE; i += 1) {
+export function rollColorDice(rng: () => number): ColorId[] {
+  return Array.from({ length: COLOR_DICE }, () => {
     const index = Math.min(COLOR_OPTIONS.length - 1, Math.floor(rng() * COLOR_OPTIONS.length));
-    dice.push(COLOR_OPTIONS[index]!.id);
-  }
+    return COLOR_OPTIONS[index]!.id;
+  });
+}
+
+export function rollColors(pick: ColorId, rng: () => number): ColorResult {
+  const dice = rollColorDice(rng);
   const matches = dice.filter((color) => color === pick).length;
   return { dice, matches, multiplier: COLOR_PAYOUTS[matches] ?? 0 };
 }

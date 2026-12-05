@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
-import type { GameMeta } from '../games/config';
+import type { GameId, GameMeta } from '../games/config';
 import { colors, radius } from '../theme';
 import { Text } from './ui';
 
-export const GAME_ICONS: Record<string, string> = {
+export const GAME_ICONS: Record<GameId, string> = {
   wheel: '🎡',
   slots: '🎰',
   color: '🎲',

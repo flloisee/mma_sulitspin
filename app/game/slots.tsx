@@ -6,7 +6,7 @@ import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
 import { SLOT_SYMBOLS, type SlotSymbolId } from '../../src/games/config';
-import { spinSlots } from '../../src/games/slots';
+import { randomSlotSymbol, spinSlots } from '../../src/games/slots';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
 import { useStore, type Txn } from '../../src/store';
@@ -16,10 +16,6 @@ const INITIAL: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = ['cherry', 'lemon', 
 
 function symbol(id: SlotSymbolId) {
   return SLOT_SYMBOLS.find((item) => item.id === id) ?? SLOT_SYMBOLS[0]!;
-}
-
-function randomSymbol() {
-  return SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)]!.id;
 }
 
 export default function Slots() {
@@ -67,13 +63,19 @@ export default function Slots() {
       return;
     }
 
+    let locked = 0;
     timers.setIntervalSafe(() => {
-      setReels([randomSymbol(), randomSymbol(), randomSymbol()]);
+      setReels((current) => {
+        const next: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = [...current];
+        for (let i = locked; i < 3; i += 1) next[i] = randomSlotSymbol(Math.random);
+        return next;
+      });
     }, 70);
 
     const stops = [900, 1400, 1900];
     outcome.symbols.forEach((id, index) => {
       timers.setTimeoutSafe(() => {
+        locked = index + 1;
         setReels((current) => {
           const next: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = [...current];
           next[index] = id;

@@ -114,6 +114,14 @@ describe('crash', () => {
     expect(hasCrashed(0, 2)).toBe(false);
   });
 
+  test('a crash point between hundredths still crashes', () => {
+    const point = sampleCrashPoint(scripted(0.5, 0.3));
+    expect(point).toBeGreaterThan(3);
+    expect(hasCrashed(0, point)).toBe(false);
+    expect(hasCrashed(60_000, point)).toBe(true);
+    expect(multiplierAt(60_000, point)).toBe(point);
+  });
+
   test('cash-out at 2x returns 96%', () => {
     const rng = seeded(13);
     let total = 0;

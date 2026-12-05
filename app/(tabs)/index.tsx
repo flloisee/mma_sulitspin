@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { BalancePill } from '../../src/components/BalancePill';
 import { GameCard } from '../../src/components/GameCard';
 import { Button, Card, Screen, SectionHeader, Text } from '../../src/components/ui';
+import { bonusAmount, nextBonusStreak } from '../../src/bonus';
 import { peso, signedPeso } from '../../src/format';
 import { DAILY_BONUS, GAME_CONFIG } from '../../src/games/config';
 import { haptic } from '../../src/haptics';
@@ -12,7 +13,7 @@ import { useJackpot } from '../../src/hooks';
 import { txnTitle } from '../../src/labels';
 import { useStore } from '../../src/store';
 import { colors, radius } from '../../src/theme';
-import { dayBeforeKey, localDateKey } from '../../src/time';
+import { localDateKey } from '../../src/time';
 
 const PROMOS = [
   {
@@ -37,12 +38,8 @@ export default function Lobby() {
   const [message, setMessage] = useState<string | null>(null);
 
   const claimedToday = wallet.lastBonusKey === localDateKey(Date.now());
-  const nextStreak = claimedToday
-    ? wallet.bonusStreak
-    : wallet.lastBonusKey === dayBeforeKey(Date.now())
-      ? (wallet.bonusStreak % 7) + 1
-      : 1;
-  const nextAmount = DAILY_BONUS[nextStreak - 1] ?? DAILY_BONUS[0];
+  const nextStreak = nextBonusStreak(wallet.lastBonusKey, wallet.bonusStreak);
+  const nextAmount = bonusAmount(nextStreak);
 
   const claim = () => {
     const result = claimDailyBonus();
