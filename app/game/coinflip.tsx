@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -38,6 +38,17 @@ export default function CoinFlip() {
   const flipStyle = useAnimatedStyle(() => ({
     transform: [{ perspective: 800 }, { rotateY: `${reward.value}deg` }],
   }));
+
+  // Backface culling is unreliable on Image, so pick the face that is toward the camera.
+  const headsStyle = useAnimatedStyle(() => {
+    const angle = ((reward.value % 360) + 360) % 360;
+    return { opacity: angle < 90 || angle > 270 ? 1 : 0 };
+  });
+
+  const tailsStyle = useAnimatedStyle(() => {
+    const angle = ((reward.value % 360) + 360) % 360;
+    return { opacity: angle >= 90 && angle <= 270 ? 1 : 0 };
+  });
 
   const toss = () => {
     if (busy) return;
@@ -100,8 +111,11 @@ export default function CoinFlip() {
         <View style={styles.coinStage}>
           <View style={styles.coinRing} />
           <Animated.View style={[styles.coin, flipStyle]}>
-            <Image source={COIN_HEADS} style={[styles.face, styles.faceFront]} />
-            <Image source={COIN_TAILS} style={[styles.face, styles.faceBack]} />
+            <Animated.Image source={COIN_HEADS} style={[styles.face, headsStyle]} />
+            <Animated.Image
+              source={COIN_TAILS}
+              style={[styles.face, styles.faceBack, tailsStyle]}
+            />
           </Animated.View>
         </View>
 
@@ -175,7 +189,6 @@ const styles = StyleSheet.create({
     height: 150,
     backfaceVisibility: 'hidden',
   },
-  faceFront: {},
   faceBack: { transform: [{ rotateY: '180deg' }] },
   choices: { flexDirection: 'row', gap: 10 },
   caption: { color: colors.muted, textAlign: 'center' },
