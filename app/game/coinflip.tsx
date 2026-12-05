@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -20,6 +19,8 @@ import { useStore, type Txn } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 
 const SIDES: CoinSide[] = ['heads', 'tails'];
+const COIN_HEADS = require('../../assets/coin-heads.png');
+const COIN_TAILS = require('../../assets/coin-tails.png');
 
 export default function CoinFlip() {
   const [stake, setStake] = useState(10);
@@ -97,25 +98,10 @@ export default function CoinFlip() {
     >
       <View style={styles.stage}>
         <View style={styles.coinStage}>
+          <View style={styles.coinRing} />
           <Animated.View style={[styles.coin, flipStyle]}>
-            <LinearGradient
-              colors={[colors.gold, '#C99A35']}
-              style={[styles.face, styles.faceFront]}
-            >
-              <Text style={[styles.faceText, { color: colors.ink }]}>H</Text>
-              <Text variant="label" style={[styles.faceLabel, { color: colors.ink }]}>
-                HEADS
-              </Text>
-            </LinearGradient>
-            <LinearGradient
-              colors={[colors.elevated, colors.surface]}
-              style={[styles.face, styles.faceBack]}
-            >
-              <Text style={styles.faceText}>T</Text>
-              <Text variant="label" style={styles.faceLabel}>
-                TAILS
-              </Text>
-            </LinearGradient>
+            <Image source={COIN_HEADS} style={[styles.face, styles.faceFront]} />
+            <Image source={COIN_TAILS} style={[styles.face, styles.faceBack]} />
           </Animated.View>
         </View>
 
@@ -175,27 +161,22 @@ const styles = StyleSheet.create({
     marginVertical: 8,
   },
   coin: { width: 150, height: 150 },
+  coinRing: {
+    position: 'absolute',
+    width: 166,
+    height: 166,
+    borderRadius: 83,
+    borderWidth: 1,
+    borderColor: 'rgba(244,201,93,0.28)',
+  },
   face: {
     position: 'absolute',
     width: 150,
     height: 150,
-    borderRadius: 75,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 4,
-    borderColor: colors.ink,
     backfaceVisibility: 'hidden',
-    gap: 2,
   },
   faceFront: {},
   faceBack: { transform: [{ rotateY: '180deg' }] },
-  faceText: {
-    fontFamily: 'SpaceGrotesk_700Bold',
-    fontSize: 58,
-    lineHeight: 64,
-    color: colors.gold,
-  },
-  faceLabel: { color: colors.muted, letterSpacing: 2, fontSize: 10 },
   choices: { flexDirection: 'row', gap: 10 },
   caption: { color: colors.muted, textAlign: 'center' },
   errorCard: { borderColor: 'rgba(255,107,107,0.4)', gap: 10 },

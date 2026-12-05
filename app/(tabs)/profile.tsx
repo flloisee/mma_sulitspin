@@ -89,6 +89,10 @@ export default function Profile() {
       </Card>
 
       <Button title="Reset data" variant="danger" onPress={confirmReset} />
+
+      <Text variant="caption" style={[styles.muted, styles.credit]}>
+        Coin photos: Itsquietuptown, Wikimedia Commons, CC BY-SA 4.0.
+      </Text>
     </Screen>
   );
 }
@@ -119,4 +123,5 @@ const styles = StyleSheet.create({
   settings: { paddingVertical: 10 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   settingCopy: { flex: 1, gap: 1 },
+  credit: { textAlign: 'center', paddingHorizontal: 12 },
 });
