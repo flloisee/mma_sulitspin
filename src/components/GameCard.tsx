@@ -1,15 +1,21 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
+import type { ComponentProps } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import type { GameId, GameMeta } from '../games/config';
 import { colors, radius } from '../theme';
 import { Text } from './ui';
 
-export const GAME_ICONS: Record<GameId, string> = {
-  wheel: '🎡',
-  slots: '🎰',
-  color: '🎲',
-  crash: '📈',
-  coinflip: '🪙',
+export const GAME_ICONS: Record<
+  GameId,
+  ComponentProps<typeof MaterialCommunityIcons>['name']
+> = {
+  wheel: 'ferris-wheel',
+  slots: 'slot-machine',
+  color: 'dice-multiple',
+  crash: 'chart-line',
+  coinflip: 'currency-php',
 };
 
 export function GameCard({ game, wide = false }: { game: GameMeta; wide?: boolean }) {
@@ -24,7 +30,12 @@ export function GameCard({ game, wide = false }: { game: GameMeta; wide?: boolea
         pressed && { transform: [{ scale: 0.97 }] },
       ]}
     >
-      <Text style={styles.icon}>{GAME_ICONS[game.id]}</Text>
+      <MaterialCommunityIcons
+        name={GAME_ICONS[game.id]}
+        size={26}
+        color={colors.gold}
+        style={styles.icon}
+      />
       <Text variant="heading" numberOfLines={1}>
         {game.name}
       </Text>
@@ -35,9 +46,7 @@ export function GameCard({ game, wide = false }: { game: GameMeta; wide?: boolea
         <Text variant="label" style={styles.play}>
           Play
         </Text>
-        <Text variant="label" style={styles.play}>
-          ›
-        </Text>
+        <Ionicons name="chevron-forward" size={13} color={colors.gold} />
       </View>
     </Pressable>
   );
@@ -54,7 +63,7 @@ const styles = StyleSheet.create({
   },
   half: { width: '48%' },
   wide: { width: '100%' },
-  icon: { fontSize: 26, marginBottom: 4 },
+  icon: { marginBottom: 4 },
   tagline: { color: colors.muted, minHeight: 30 },
   playRow: { flexDirection: 'row', gap: 4, marginTop: 4 },
   play: { color: colors.gold },

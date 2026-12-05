@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -129,7 +130,7 @@ export default function Wheel() {
     >
       <View style={styles.wheelWrap}>
         <View style={styles.pointer}>
-          <Text style={styles.pointerText}>▼</Text>
+          <Ionicons name="caret-down" size={22} color={colors.gold} />
         </View>
         <Animated.View style={[styles.wheel, rotationStyle]}>
           <Svg width={SIZE} height={SIZE}>
@@ -170,7 +171,7 @@ export default function Wheel() {
             {error.message}
           </Text>
           {error.deposit ? (
-            <Button title="Deposit demo money" variant="ghost" onPress={() => router.push('/deposit')} />
+            <Button title="Deposit" variant="ghost" onPress={() => router.push('/deposit')} />
           ) : null}
         </Card>
       ) : null}
@@ -182,7 +183,6 @@ const styles = StyleSheet.create({
   wheelWrap: { alignSelf: 'center', width: SIZE, height: SIZE + 12, marginTop: 4 },
   wheel: { width: SIZE, height: SIZE },
   pointer: { position: 'absolute', top: -8, left: CENTER - 10, zIndex: 5 },
-  pointerText: { color: colors.gold, fontSize: 20 },
   hub: {
     position: 'absolute',
     top: CENTER - 24,

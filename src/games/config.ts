@@ -88,11 +88,11 @@ export interface SlotSymbol {
 }
 
 export const SLOT_SYMBOLS: readonly SlotSymbol[] = [
-  { id: 'cherry', label: '🍒', color: '#E45757', weight: 35, payout: 8 },
-  { id: 'lemon', label: '🍋', color: '#F4C95D', weight: 25, payout: 13 },
-  { id: 'bell', label: '🔔', color: '#F08A4B', weight: 20, payout: 22 },
-  { id: 'diamond', label: '💎', color: '#5AA9E6', weight: 15, payout: 55 },
-  { id: 'seven', label: '7️⃣', color: '#8B7CF6', weight: 5, payout: 250 },
+  { id: 'cherry', label: 'Cherry', color: '#E45757', weight: 35, payout: 8 },
+  { id: 'lemon', label: 'Lemon', color: '#F4C95D', weight: 25, payout: 13 },
+  { id: 'bell', label: 'Bell', color: '#F08A4B', weight: 20, payout: 22 },
+  { id: 'diamond', label: 'Diamond', color: '#5AA9E6', weight: 15, payout: 55 },
+  { id: 'seven', label: 'Seven', color: '#8B7CF6', weight: 5, payout: 250 },
 ];
 
 export type ColorId = 'red' | 'blue' | 'green' | 'yellow' | 'violet' | 'orange';

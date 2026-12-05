@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -49,16 +50,11 @@ export function GameShell({
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
             style={({ pressed }) => [styles.back, pressed && { transform: [{ scale: 0.9 }] }]}
           >
-            <Text variant="title" style={styles.backText}>
-              ‹
-            </Text>
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
           </Pressable>
           <View style={styles.titleWrap}>
             <Text variant="title" numberOfLines={1}>
               {title}
-            </Text>
-            <Text variant="caption" style={styles.subtitle}>
-              Demo play · fake money
             </Text>
           </View>
           <BalancePill compact />
@@ -109,9 +105,7 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairline,
   },
-  backText: { marginTop: -2 },
   titleWrap: { flex: 1 },
-  subtitle: { color: colors.muted },
   content: { padding: 20, paddingTop: 4, paddingBottom: 40, gap: 16 },
   hint: { padding: 12, backgroundColor: colors.surface },
   hintText: { color: colors.muted },

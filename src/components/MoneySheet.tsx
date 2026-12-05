@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -13,7 +14,7 @@ import { peso } from '../format';
 import { haptic } from '../haptics';
 import { useStore } from '../store';
 import { colors, radius } from '../theme';
-import { Button, Card, Chip, Text } from './ui';
+import { Button, Chip, Text } from './ui';
 
 const METHODS = ['GCash', 'Maya', 'Bank'];
 
@@ -73,7 +74,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
       <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
         <View style={styles.receiptWrap}>
           <View style={styles.check}>
-            <Text style={styles.checkmark}>✓</Text>
+            <Ionicons name="checkmark" size={32} color={colors.jade} />
           </View>
           <Text variant="title">
             {mode === 'deposit' ? 'Deposit complete' : 'Withdrawal complete'}
@@ -82,7 +83,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
             {peso(receipt)}
           </Text>
           <Text variant="caption" style={styles.muted}>
-            {method} · demo transaction only
+            {method}
           </Text>
           <Button title="Done" onPress={() => router.back()} style={styles.done} />
         </View>
@@ -107,17 +108,11 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
             onPress={() => router.back()}
             style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}
           >
-            <Text variant="heading">✕</Text>
+            <Ionicons name="close" size={22} color={colors.text} />
           </Pressable>
         </View>
 
         <View style={styles.content}>
-          <Card style={styles.demoCard}>
-            <Text variant="caption" style={styles.muted}>
-              DEMO ONLY. Walang totoong pera at walang payment na nangyayari.
-            </Text>
-          </Card>
-
           <View style={styles.field}>
             <Text variant="label" style={styles.label}>
               Amount
@@ -188,8 +183,8 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
               processing
                 ? 'Processing…'
                 : mode === 'deposit'
-                  ? 'Deposit demo money'
-                  : 'Withdraw demo money'
+                  ? 'Deposit'
+                  : 'Withdraw'
             }
             onPress={submit}
             loading={processing}
@@ -197,8 +192,8 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
           />
           <Text variant="caption" style={styles.muted}>
             {mode === 'deposit'
-              ? 'Credited instantly after the fake processing step.'
-              : 'Fake processing and receipt. No money leaves the device.'}
+              ? 'Credited instantly after processing.'
+              : 'Processing and receipt.'}
           </Text>
         </View>
       </KeyboardAvoidingView>
@@ -226,7 +221,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   content: { padding: 20, paddingTop: 4, gap: 16 },
-  demoCard: { borderColor: 'rgba(244,201,93,0.25)' },
   muted: { color: colors.muted },
   gold: { color: colors.gold },
   field: { gap: 6 },
@@ -269,6 +263,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 8,
   },
-  checkmark: { color: colors.jade, fontSize: 30 },
   done: { alignSelf: 'stretch', marginTop: 24 },
 });

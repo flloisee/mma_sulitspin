@@ -29,7 +29,7 @@ export function VipToast() {
       style={[styles.wrap, { top: insets.top + 10 }]}
     >
       <Text variant="label" style={styles.text}>
-        VIP {announced} unlocked ✨
+        VIP {announced} unlocked
       </Text>
     </View>
   );

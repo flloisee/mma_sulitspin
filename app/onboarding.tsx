@@ -1,3 +1,5 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -59,7 +61,7 @@ export default function Onboarding() {
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
             >
-              <Text style={styles.logoEmoji}>🎡</Text>
+              <MaterialCommunityIcons name="ferris-wheel" size={42} color={colors.ink} />
             </LinearGradient>
             <Text variant="display" style={styles.brandName}>
               SulitSpin
@@ -68,16 +70,6 @@ export default function Onboarding() {
               Laro nang maliit. Panalo nang sulit.
             </Text>
           </View>
-
-          <Card style={styles.demoCard}>
-            <Text variant="label" style={styles.demoTitle}>
-              DEMO ONLY
-            </Text>
-            <Text variant="caption" style={styles.muted}>
-              Fake money lang ang lahat dito. Walang totoong deposit, withdrawal,
-              o pera. Offline demo para sa kuwento ng Pang-Gamot.
-            </Text>
-          </Card>
 
           <Card style={styles.form}>
             <Text variant="heading">Gumawa ng account</Text>
@@ -130,7 +122,11 @@ export default function Onboarding() {
                   hitSlop={10}
                   onPress={() => setShowPassword((shown) => !shown)}
                 >
-                  <Text style={styles.eye}>{showPassword ? '🙈' : '👁️'}</Text>
+                  <Ionicons
+                    name={showPassword ? 'eye-off' : 'eye'}
+                    size={18}
+                    color={colors.muted}
+                  />
                 </Pressable>
               </View>
               {passwordError ? (
@@ -151,7 +147,7 @@ export default function Onboarding() {
               style={styles.checkRow}
             >
               <View style={[styles.checkbox, adult && styles.checkboxOn]}>
-                {adult ? <Text style={styles.checkmark}>✓</Text> : null}
+                {adult ? <Ionicons name="checkmark" size={15} color={colors.ink} /> : null}
               </View>
               <Text variant="body" style={styles.checkLabel}>
                 I confirm I am 18 or older.
@@ -164,7 +160,7 @@ export default function Onboarding() {
               disabled={!valid}
             />
             <Text variant="caption" style={styles.fineprint}>
-              Password is checked then discarded. Only your mobile number and demo
+              Password is checked then discarded. Only your mobile number and
               balance stay on this device.
             </Text>
           </Card>
@@ -186,12 +182,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: 8,
   },
-  logoEmoji: { fontSize: 40 },
   brandName: { letterSpacing: 0.5 },
   tagline: { color: colors.muted, textAlign: 'center' },
-  demoCard: { borderColor: 'rgba(244,201,93,0.35)', gap: 6 },
-  demoTitle: { color: colors.gold, letterSpacing: 2 },
-  muted: { color: colors.muted },
   form: { gap: 14 },
   field: { gap: 6 },
   fieldLabel: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
@@ -224,7 +216,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 13,
   },
-  eye: { fontSize: 16 },
   error: { color: colors.coral },
   checkRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   checkbox: {
@@ -237,7 +228,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: colors.gold, borderColor: colors.gold },
-  checkmark: { color: colors.ink, fontSize: 13, fontFamily: 'Inter_600SemiBold' },
   checkLabel: { flex: 1 },
   fineprint: { color: colors.muted, textAlign: 'center' },
 });

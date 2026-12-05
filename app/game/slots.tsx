@@ -1,6 +1,8 @@
 import { router } from 'expo-router';
+import type { ComponentProps } from 'react';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useReducedMotion } from 'react-native-reanimated';
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
@@ -13,6 +15,17 @@ import { useStore, type Txn } from '../../src/store';
 import { colors, radius } from '../../src/theme';
 
 const INITIAL: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = ['cherry', 'lemon', 'bell'];
+
+const SLOT_ICONS: Record<
+  SlotSymbolId,
+  ComponentProps<typeof MaterialCommunityIcons>['name']
+> = {
+  cherry: 'fruit-cherries',
+  lemon: 'fruit-citrus',
+  bell: 'bell',
+  diamond: 'diamond-stone',
+  seven: 'numeric-7-circle',
+};
 
 function symbol(id: SlotSymbolId) {
   return SLOT_SYMBOLS.find((item) => item.id === id) ?? SLOT_SYMBOLS[0]!;
@@ -116,9 +129,13 @@ export default function Slots() {
               <View
                 key={index}
                 style={[styles.reel, winning && styles.reelWin]}
-                accessibilityLabel={`Reel ${index + 1}: ${id}`}
+                accessibilityLabel={`Reel ${index + 1}: ${item.label}`}
               >
-                <Text style={{ fontSize: 40 }}>{item.label}</Text>
+                <MaterialCommunityIcons
+                  name={SLOT_ICONS[id]}
+                  size={44}
+                  color={item.color}
+                />
               </View>
             );
           })}
@@ -135,7 +152,7 @@ export default function Slots() {
           </Text>
           {error.deposit ? (
             <Button
-              title="Deposit demo money"
+              title="Deposit"
               variant="ghost"
               onPress={() => router.push('/deposit')}
             />

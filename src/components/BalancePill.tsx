@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { peso } from '../format';
 import { useStore } from '../store';
@@ -31,7 +32,7 @@ export function BalancePill({ compact = false }: { compact?: boolean }) {
         onPress={() => setHideBalance(!hidden)}
         style={({ pressed }) => [styles.eye, pressed && { transform: [{ scale: 0.9 }] }]}
       >
-        <Text style={styles.eyeText}>{hidden ? '🙈' : '👁️'}</Text>
+        <Ionicons name={hidden ? 'eye-off' : 'eye'} size={18} color={colors.muted} />
       </Pressable>
     </View>
   );
@@ -54,5 +55,4 @@ const styles = StyleSheet.create({
   caption: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
   value: { fontVariant: ['tabular-nums'] },
   eye: { padding: 2 },
-  eyeText: { fontSize: 15 },
 });

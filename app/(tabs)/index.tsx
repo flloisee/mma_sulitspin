@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -18,7 +19,7 @@ import { localDateKey } from '../../src/time';
 const PROMOS = [
   {
     title: 'Bagong player? May ₱100 ka na.',
-    body: 'Welcome bonus agad pagka-register. Fake money lang ah.',
+    body: 'Welcome bonus agad pagka-register.',
   },
   {
     title: 'Daily bonus hanggang ₱150',
@@ -58,7 +59,7 @@ export default function Lobby() {
         <View style={styles.brand}>
           <Text variant="display">SulitSpin</Text>
           <Text variant="caption" style={styles.muted}>
-            Demo casino · fake money only
+            Laro nang maliit. Panalo nang sulit.
           </Text>
         </View>
         <BalancePill />
@@ -134,7 +135,7 @@ export default function Lobby() {
             Tumatakbo habang naglalaro ka.
           </Text>
         </View>
-        <Text style={styles.jackpotEmoji}>💰</Text>
+        <MaterialCommunityIcons name="cash-multiple" size={40} color={colors.gold} />
       </LinearGradient>
 
       <ScrollView
@@ -262,7 +263,6 @@ const styles = StyleSheet.create({
     fontVariant: ['tabular-nums'],
     fontSize: 26,
   },
-  jackpotEmoji: { fontSize: 38 },
   promoRow: { gap: 12, paddingRight: 20 },
   promo: {
     width: 250,

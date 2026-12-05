@@ -1,9 +1,17 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import type { ComponentProps } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { colors } from '../../src/theme';
 
-function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
-  return <Text style={[styles.icon, !focused && styles.iconMuted]}>{emoji}</Text>;
+function TabIcon({
+  name,
+  focused,
+}: {
+  name: ComponentProps<typeof Ionicons>['name'];
+  focused: boolean;
+}) {
+  return <Ionicons name={name} size={21} color={focused ? colors.gold : colors.muted} />;
 }
 
 export default function TabsLayout() {
@@ -29,7 +37,7 @@ export default function TabsLayout() {
           options={{
             title: 'Lobby',
             tabBarAccessibilityLabel: 'Lobby tab',
-            tabBarIcon: ({ focused }) => <TabIcon emoji="🏠" focused={focused} />,
+            tabBarIcon: ({ focused }) => <TabIcon name="home" focused={focused} />,
           }}
         />
         <Tabs.Screen
@@ -37,7 +45,7 @@ export default function TabsLayout() {
           options={{
             title: 'Games',
             tabBarAccessibilityLabel: 'Games tab',
-            tabBarIcon: ({ focused }) => <TabIcon emoji="🎮" focused={focused} />,
+            tabBarIcon: ({ focused }) => <TabIcon name="game-controller" focused={focused} />,
           }}
         />
         <Tabs.Screen
@@ -45,7 +53,7 @@ export default function TabsLayout() {
           options={{
             title: 'Wallet',
             tabBarAccessibilityLabel: 'Wallet tab',
-            tabBarIcon: ({ focused }) => <TabIcon emoji="👛" focused={focused} />,
+            tabBarIcon: ({ focused }) => <TabIcon name="wallet" focused={focused} />,
           }}
         />
         <Tabs.Screen
@@ -53,7 +61,7 @@ export default function TabsLayout() {
           options={{
             title: 'Profile',
             tabBarAccessibilityLabel: 'Profile tab',
-            tabBarIcon: ({ focused }) => <TabIcon emoji="👤" focused={focused} />,
+            tabBarIcon: ({ focused }) => <TabIcon name="person" focused={focused} />,
           }}
         />
       </Tabs>
@@ -63,6 +71,4 @@ export default function TabsLayout() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.ink },
-  icon: { fontSize: 19 },
-  iconMuted: { opacity: 0.55 },
 });

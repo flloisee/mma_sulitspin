@@ -10,7 +10,7 @@ export default function Games() {
       <View style={styles.head}>
         <Text variant="display">Games</Text>
         <Text variant="caption" style={styles.muted}>
-          Lima ang laro. Lahat fake money.
+          Lima ang laro. Piliin ang trip mo.
         </Text>
       </View>
       <View style={styles.grid}>
@@ -20,8 +20,7 @@ export default function Games() {
       </View>
       <Card>
         <Text variant="caption" style={styles.muted}>
-          Payout hints nasa loob ng bawat laro. Ang balanse ay demo lang at hindi
-          totoong pera.
+          Payout hints nasa loob ng bawat laro.
         </Text>
       </Card>
     </Screen>

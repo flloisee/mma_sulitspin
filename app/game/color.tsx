@@ -143,7 +143,7 @@ export default function ColorGame() {
           </Text>
           {error.deposit ? (
             <Button
-              title="Deposit demo money"
+              title="Deposit"
               variant="ghost"
               onPress={() => router.push('/deposit')}
             />

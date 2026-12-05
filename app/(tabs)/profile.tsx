@@ -15,8 +15,8 @@ export default function Profile() {
 
   const confirmReset = () => {
     Alert.alert(
-      'Reset demo?',
-      'Buburahin lahat ng fake balance, history, at settings. Hindi na ito maibabalik.',
+      'Reset data?',
+      'Buburahin lahat ng balance, history, at settings. Hindi na ito maibabalik.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -43,7 +43,7 @@ export default function Profile() {
           </Text>
         </View>
         <View style={styles.identityCopy}>
-          <Text variant="heading">{session?.displayName ?? 'Demo player'}</Text>
+          <Text variant="heading">{session?.displayName ?? 'Player'}</Text>
           <Text variant="caption" style={styles.muted}>
             {session ? maskMobile(session.mobile) : '—'}
           </Text>
@@ -88,18 +88,7 @@ export default function Profile() {
         </View>
       </Card>
 
-      <SectionHeader title="Demo data" />
-      <Card style={styles.disclaimer}>
-        <Text variant="caption" style={styles.muted}>
-          SulitSpin is an offline demo built for the Pang-Gamot story. All money is
-          fictional. There is no real payment, KYC, or network traffic. The 18+ gate
-          is a prompt, not verification.
-        </Text>
-      </Card>
-      <Button title="Reset demo data" variant="danger" onPress={confirmReset} />
-      <Text variant="caption" style={styles.footer}>
-        Demo only · no real money · v1.0.0
-      </Text>
+      <Button title="Reset data" variant="danger" onPress={confirmReset} />
     </Screen>
   );
 }
@@ -130,6 +119,4 @@ const styles = StyleSheet.create({
   settings: { paddingVertical: 10 },
   settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   settingCopy: { flex: 1, gap: 1 },
-  disclaimer: { borderColor: 'rgba(244,201,93,0.25)' },
-  footer: { color: colors.muted, textAlign: 'center' },
 });

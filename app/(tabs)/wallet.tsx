@@ -4,7 +4,7 @@ import { Button, Card, Screen, SectionHeader, Text } from '../../src/components/
 import { peso, signedPeso } from '../../src/format';
 import { txnTitle } from '../../src/labels';
 import { useStore } from '../../src/store';
-import { colors, radius } from '../../src/theme';
+import { colors } from '../../src/theme';
 import { dayLabel, localDateKey } from '../../src/time';
 import type { Txn } from '../../src/store';
 
@@ -38,16 +38,11 @@ export default function WalletScreen() {
     <Screen>
       <View style={styles.head}>
         <Text variant="display">Wallet</Text>
-        <View style={styles.demoPill}>
-          <Text variant="caption" style={styles.gold}>
-            DEMO MONEY
-          </Text>
-        </View>
       </View>
 
       <Card style={styles.balanceCard}>
         <Text variant="label" style={styles.muted}>
-          Available demo balance
+          Available balance
         </Text>
         <Text
           variant="display"
@@ -69,12 +64,9 @@ export default function WalletScreen() {
             style={styles.action}
           />
         </View>
-        <Text variant="caption" style={styles.muted}>
-          Walang totoong pera. Lahat ng deposit at withdrawal ay pekeng demo.
-        </Text>
       </Card>
 
-      <SectionHeader title="Demo stats" />
+      <SectionHeader title="Stats" />
       <Card style={styles.statsCard}>
         <View style={styles.statsRow}>
           <Stat label="Deposited" value={peso(wallet.lifetimeDeposited)} />
@@ -144,15 +136,7 @@ export default function WalletScreen() {
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  gold: { color: colors.gold, letterSpacing: 1.2 },
   muted: { color: colors.muted },
-  demoPill: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: 'rgba(244,201,93,0.4)',
-    borderRadius: radius.pill,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-  },
   balanceCard: { gap: 10 },
   balance: { fontVariant: ['tabular-nums'], fontSize: 34, lineHeight: 40 },
   actions: { flexDirection: 'row', gap: 10, marginTop: 4 },
