@@ -8,10 +8,10 @@ export function ResultBanner({ txn }: { txn: Txn }) {
   const won = txn.payout > 0;
   const crashed = txn.game === 'crash' && !won;
   const title = won
-    ? `Panalo ${multiplierText(txn.payout / txn.stake)}`
+    ? `Win ${multiplierText(txn.payout / txn.stake)}`
     : crashed
       ? 'Crashed'
-      : 'Walang panalo';
+      : 'No win';
 
   return (
     <View

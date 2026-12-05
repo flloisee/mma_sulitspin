@@ -59,8 +59,8 @@ export default function Slots() {
       haptic('error');
       setError(
         begun.error === 'insufficient'
-          ? { message: 'Kulang ang balance para sa tayang ito.', deposit: true }
-          : { message: 'Hindi valid ang taya. Ayusin ang stake.', deposit: false },
+          ? { message: 'Not enough balance for this bet.', deposit: true }
+          : { message: 'Invalid bet. Adjust the stake.', deposit: false },
       );
       return;
     }
@@ -141,7 +141,7 @@ export default function Slots() {
           })}
         </View>
         <Text variant="caption" style={styles.caption}>
-          3 reels, 1 payline, tatlong pareho lang ang panalo
+          3 reels, 1 payline, only matching triples win
         </Text>
       </View>
 

@@ -89,7 +89,7 @@ export default function WalletScreen() {
       {groups.length === 0 ? (
         <Card>
           <Text variant="caption" style={styles.muted}>
-            Wala pang transactions. Mag-deposit o maglaro para may record.
+            No transactions yet. Deposit or play to start your record.
           </Text>
         </Card>
       ) : (
@@ -111,7 +111,7 @@ export default function WalletScreen() {
                         hour: 'numeric',
                         minute: '2-digit',
                       })}
-                      {'  ·  bal '}
+                      {'  ·  balance '}
                       {peso(txn.balanceAfter)}
                     </Text>
                   </View>

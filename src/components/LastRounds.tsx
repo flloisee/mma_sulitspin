@@ -19,7 +19,7 @@ export function LastRounds({ game }: { game: GameId }) {
       <View style={styles.row}>
         {rounds.length === 0 ? (
           <Text variant="caption" style={styles.empty}>
-            Wala pang rounds. Tara, laro na.
+            No rounds yet. Jump in.
           </Text>
         ) : (
           rounds.map((txn) => (

@@ -46,8 +46,8 @@ export default function CoinFlip() {
       haptic('error');
       setError(
         begun.error === 'insufficient'
-          ? { message: 'Kulang ang balance para sa tayang ito.', deposit: true }
-          : { message: 'Hindi valid ang taya. Ayusin ang stake.', deposit: false },
+          ? { message: 'Not enough balance for this bet.', deposit: true }
+          : { message: 'Invalid bet. Adjust the stake.', deposit: false },
       );
       return;
     }
@@ -134,7 +134,7 @@ export default function CoinFlip() {
         <Text variant="caption" style={styles.caption}>
           {landed
             ? `Landed on ${landed}.`
-            : 'Pumili ng side. 47% win chance, 2x payout.'}
+            : 'Pick a side. 47% win chance, 2x payout.'}
         </Text>
       </View>
 

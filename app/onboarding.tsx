@@ -67,12 +67,12 @@ export default function Onboarding() {
               SulitSpin
             </Text>
             <Text variant="body" style={styles.tagline}>
-              Laro nang maliit. Panalo nang sulit.
+              Play small. Win big.
             </Text>
           </View>
 
           <Card style={styles.form}>
-            <Text variant="heading">Gumawa ng account</Text>
+            <Text variant="heading">Create account</Text>
 
             <View style={styles.field}>
               <Text variant="label" style={styles.fieldLabel}>
@@ -155,7 +155,7 @@ export default function Onboarding() {
             </Pressable>
 
             <Button
-              title="Gumawa ng account · ₱100 bonus"
+              title="Create account · ₱100 bonus"
               onPress={submit}
               disabled={!valid}
             />

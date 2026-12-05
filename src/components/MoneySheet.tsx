@@ -46,8 +46,8 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
       haptic('error');
       setError(
         mode === 'withdraw' && whole
-          ? 'Hindi pwedeng lumampas sa balance.'
-          : 'Maglagay ng buong peso amount.',
+          ? 'Amount exceeds your balance.'
+          : 'Enter a whole peso amount.',
       );
       return;
     }
@@ -62,7 +62,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
         haptic('success');
       } catch {
         haptic('error');
-        setError('Hindi natuloy ang transaction. Subukan ulit.');
+        setError('Transaction failed. Try again.');
       } finally {
         setProcessing(false);
       }

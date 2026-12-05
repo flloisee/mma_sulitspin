@@ -20,7 +20,7 @@ export function WinOverlay({ txn, onClose }: { txn: Txn; onClose: () => void }) 
         {peso(txn.payout)}
       </Text>
       <Text variant="body" style={styles.caption}>
-        {multiplierText(txn.payout / txn.stake)} ang taya mo
+        {multiplierText(txn.payout / txn.stake)} on your bet
       </Text>
       <Pressable
         accessibilityRole="button"

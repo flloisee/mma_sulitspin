@@ -10,7 +10,7 @@ export default function Games() {
       <View style={styles.head}>
         <Text variant="display">Games</Text>
         <Text variant="caption" style={styles.muted}>
-          Lima ang laro. Piliin ang trip mo.
+          Five games. Pick your favorite.
         </Text>
       </View>
       <View style={styles.grid}>
@@ -20,7 +20,7 @@ export default function Games() {
       </View>
       <Card>
         <Text variant="caption" style={styles.muted}>
-          Payout hints nasa loob ng bawat laro.
+          Payout hints are inside each game.
         </Text>
       </Card>
     </Screen>

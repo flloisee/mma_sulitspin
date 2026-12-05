@@ -82,8 +82,8 @@ export default function Wheel() {
       haptic('error');
       setError(
         begun.error === 'insufficient'
-          ? { message: 'Kulang ang balance para sa tayang ito.', deposit: true }
-          : { message: 'Hindi valid ang taya. Ayusin ang stake.', deposit: false },
+          ? { message: 'Not enough balance for this bet.', deposit: true }
+          : { message: 'Invalid bet. Adjust the stake.', deposit: false },
       );
       return;
     }

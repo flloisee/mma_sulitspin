@@ -33,7 +33,7 @@ export function BetStepper({
     <View style={styles.wrap}>
       <View style={styles.head}>
         <Text variant="label" style={styles.label}>
-          Taya
+          Bet
         </Text>
         <Text variant="caption" style={styles.limits}>
           {peso(min)} – {peso(max)}

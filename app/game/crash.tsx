@@ -46,8 +46,8 @@ export default function Crash() {
       haptic('error');
       setError(
         begun.error === 'insufficient'
-          ? { message: 'Kulang ang balance para sa tayang ito.', deposit: true }
-          : { message: 'Hindi valid ang taya. Ayusin ang stake.', deposit: false },
+          ? { message: 'Not enough balance for this bet.', deposit: true }
+          : { message: 'Invalid bet. Adjust the stake.', deposit: false },
       );
       return;
     }
@@ -121,12 +121,12 @@ export default function Crash() {
         </Text>
         <Text variant="caption" style={styles.caption}>
           {busy
-            ? 'Cash out bago bumagsak. Wall-clock ang oras, kaya safe kahit mag-background.'
+            ? 'Cash out before it crashes. Timing uses the wall clock, so it stays fair in the background.'
             : bust
-              ? 'Crashed. Wala nang mababawi.'
+              ? 'Crashed. Nothing to recover.'
               : result
-                ? 'Bayad na ang panalo mo.'
-                : '4% instant crash. Hanggang 50x. Ikaw ang bahala kung kelan cash out.'}
+                ? 'Your win has been paid.'
+                : '4% instant crash. Up to 50x. You choose when to cash out.'}
         </Text>
       </View>
 

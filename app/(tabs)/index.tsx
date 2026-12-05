@@ -18,16 +18,16 @@ import { localDateKey } from '../../src/time';
 
 const PROMOS = [
   {
-    title: 'Bagong player? May ₱100 ka na.',
-    body: 'Welcome bonus agad pagka-register.',
+    title: 'New player? You already have ₱100.',
+    body: 'Welcome bonus as soon as you register.',
   },
   {
-    title: 'Daily bonus hanggang ₱150',
-    body: 'Bumalik araw-araw para tumaas ang streak mo.',
+    title: 'Daily bonus up to ₱150',
+    body: 'Come back daily to grow your streak.',
   },
   {
     title: 'Community jackpot',
-    body: 'Tumatakbo ang premyo habang naglalaro ang lahat.',
+    body: 'The prize grows while everyone plays.',
   },
 ];
 
@@ -46,10 +46,10 @@ export default function Lobby() {
     const result = claimDailyBonus();
     if (result.amount > 0) {
       haptic('success');
-      setMessage(`+${peso(result.amount)} naidagdag! Day ${result.streak} streak.`);
+      setMessage(`+${peso(result.amount)} added! Day ${result.streak} streak.`);
     } else {
       haptic('error');
-      setMessage('Nakuha mo na ngayong araw. Balik bukas.');
+      setMessage('Already claimed today. Come back tomorrow.');
     }
   };
 
@@ -59,7 +59,7 @@ export default function Lobby() {
         <View style={styles.brand}>
           <Text variant="display">SulitSpin</Text>
           <Text variant="caption" style={styles.muted}>
-            Laro nang maliit. Panalo nang sulit.
+            Play small. Win big.
           </Text>
         </View>
         <BalancePill />
@@ -83,8 +83,8 @@ export default function Lobby() {
             </Text>
             <Text variant="caption" style={styles.muted}>
               {claimedToday
-                ? 'Balik bukas para magpatuloy ang streak.'
-                : 'Claim mo na ngayon, libre lang.'}
+                ? 'Come back tomorrow to keep your streak.'
+                : 'Claim it now, it\'s free.'}
             </Text>
           </View>
           <Button
@@ -132,7 +132,7 @@ export default function Lobby() {
             {peso(jackpot)}
           </Text>
           <Text variant="caption" style={styles.muted}>
-            Tumatakbo habang naglalaro ka.
+            It grows while you play.
           </Text>
         </View>
         <MaterialCommunityIcons name="cash-multiple" size={40} color={colors.gold} />
@@ -160,7 +160,7 @@ export default function Lobby() {
       </ScrollView>
 
       <SectionHeader
-        title="Mga laro"
+        title="Games"
         action={
           <Text
             variant="label"
@@ -183,7 +183,7 @@ export default function Lobby() {
       <Card style={styles.activity}>
         {ledger.length === 0 ? (
           <Text variant="caption" style={styles.muted}>
-            Wala pang activity. Maglaro para may record.
+            No activity yet. Play a game to start your record.
           </Text>
         ) : (
           ledger.slice(0, 5).map((txn) => (

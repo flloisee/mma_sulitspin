@@ -16,7 +16,7 @@ export default function Profile() {
   const confirmReset = () => {
     Alert.alert(
       'Reset data?',
-      'Buburahin lahat ng balance, history, at settings. Hindi na ito maibabalik.',
+      'This deletes your balance, history, and settings. It cannot be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -64,8 +64,8 @@ export default function Profile() {
         </View>
         <Text variant="caption" style={styles.muted}>
           {tier.next
-            ? `${peso(remaining)} pa ng taya para maging ${tier.next.name}.`
-            : 'Top tier ka na. Grabe ang taya.'}
+            ? `${peso(remaining)} more wagered to reach ${tier.next.name}.`
+            : 'Top tier reached. Impressive wagering.'}
         </Text>
       </Card>
 
