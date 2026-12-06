@@ -1,4 +1,3 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import type { ComponentProps } from 'react';
@@ -46,7 +45,7 @@ export function GameCard({ game, wide = false }: { game: GameMeta; wide?: boolea
         <Text variant="label" style={styles.play}>
           Play
         </Text>
-        <Ionicons name="chevron-forward" size={13} color={colors.gold} />
+        <MaterialCommunityIcons name="chevron-right" size={13} color={colors.gold} />
       </View>
     </Pressable>
   );

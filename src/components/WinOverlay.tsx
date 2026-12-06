@@ -1,20 +1,14 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { multiplierText, peso } from '../format';
 import type { Txn } from '../store';
-import { colors } from '../theme';
+import { colors, radius } from '../theme';
 import { Text } from './ui';
 
 export function WinOverlay({ txn, onClose }: { txn: Txn; onClose: () => void }) {
   return (
     <View style={styles.overlay} accessibilityViewIsModal>
-      <LinearGradient
-        colors={['#3B2B06', colors.ink, colors.ink]}
-        locations={[0, 0.55, 1]}
-        style={StyleSheet.absoluteFill}
-      />
       <Text variant="label" style={styles.kicker}>
-        BIG WIN
+        Big win
       </Text>
       <Text variant="display" style={styles.amount}>
         {peso(txn.payout)}
@@ -48,15 +42,16 @@ const styles = StyleSheet.create({
     padding: 32,
     gap: 8,
     zIndex: 20,
+    backgroundColor: colors.ink,
   },
-  kicker: { color: colors.gold, letterSpacing: 4, fontSize: 13 },
+  kicker: { color: colors.gold },
   amount: { fontSize: 54, lineHeight: 62, color: colors.gold, fontVariant: ['tabular-nums'] },
   caption: { color: colors.muted, marginBottom: 18 },
   claim: {
     backgroundColor: colors.gold,
     paddingHorizontal: 36,
     paddingVertical: 14,
-    borderRadius: 999,
+    borderRadius: radius.sm,
   },
   claimText: { color: colors.ink, fontFamily: 'Inter_600SemiBold' },
 });

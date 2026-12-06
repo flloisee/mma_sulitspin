@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
   },
   button: {
     minHeight: 52,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 20,
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   chip: {
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     backgroundColor: colors.elevated,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairline,

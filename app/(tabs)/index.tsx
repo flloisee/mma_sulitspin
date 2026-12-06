@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -46,7 +45,7 @@ export default function Lobby() {
     const result = claimDailyBonus();
     if (result.amount > 0) {
       haptic('success');
-      setMessage(`+${peso(result.amount)} added! Day ${result.streak} streak.`);
+      setMessage(`${peso(result.amount)} added · Day ${result.streak} streak`);
     } else {
       haptic('error');
       setMessage('Already claimed today. Come back tomorrow.');
@@ -65,16 +64,11 @@ export default function Lobby() {
         <BalancePill />
       </View>
 
-      <LinearGradient
-        colors={['#2C2208', colors.surface]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.daily}
-      >
+      <View style={styles.daily}>
         <View style={styles.dailyHead}>
           <View style={styles.dailyCopy}>
             <Text variant="label" style={styles.goldLabel}>
-              DAILY BONUS
+              Daily bonus
             </Text>
             <Text variant="heading">
               {claimedToday
@@ -84,7 +78,7 @@ export default function Lobby() {
             <Text variant="caption" style={styles.muted}>
               {claimedToday
                 ? 'Come back tomorrow to keep your streak.'
-                : 'Claim it now, it\'s free.'}
+                : 'Free to claim today'}
             </Text>
           </View>
           <Button
@@ -116,17 +110,12 @@ export default function Lobby() {
             {message}
           </Text>
         ) : null}
-      </LinearGradient>
+      </View>
 
-      <LinearGradient
-        colors={['#231B06', colors.surface]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={styles.jackpot}
-      >
+      <View style={styles.jackpot}>
         <View>
           <Text variant="label" style={styles.goldLabel}>
-            COMMUNITY JACKPOT
+            Community jackpot
           </Text>
           <Text variant="display" style={styles.jackpotValue}>
             {peso(jackpot)}
@@ -136,7 +125,7 @@ export default function Lobby() {
           </Text>
         </View>
         <MaterialCommunityIcons name="cash-multiple" size={40} color={colors.gold} />
-      </LinearGradient>
+      </View>
 
       <ScrollView
         horizontal
@@ -144,18 +133,14 @@ export default function Lobby() {
         contentContainerStyle={styles.promoRow}
       >
         {PROMOS.map((promo) => (
-          <LinearGradient
-            key={promo.title}
-            colors={[colors.elevated, colors.surface]}
-            style={styles.promo}
-          >
+          <View key={promo.title} style={styles.promo}>
             <Text variant="heading" numberOfLines={2}>
               {promo.title}
             </Text>
             <Text variant="caption" style={styles.muted} numberOfLines={2}>
               {promo.body}
             </Text>
-          </LinearGradient>
+          </View>
         ))}
       </ScrollView>
 
@@ -224,8 +209,9 @@ const styles = StyleSheet.create({
   brand: { flexShrink: 1 },
   muted: { color: colors.muted },
   gold: { color: colors.gold },
-  goldLabel: { color: colors.gold, letterSpacing: 1.4, fontSize: 11 },
+  goldLabel: { color: colors.gold },
   daily: {
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(244,201,93,0.28)',
@@ -250,6 +236,7 @@ const styles = StyleSheet.create({
   dotNext: { borderColor: colors.gold },
   dotText: { color: colors.text },
   jackpot: {
+    backgroundColor: colors.surface,
     borderRadius: radius.lg,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: 'rgba(244,201,93,0.2)',
@@ -266,6 +253,7 @@ const styles = StyleSheet.create({
   promoRow: { gap: 12, paddingRight: 20 },
   promo: {
     width: 250,
+    backgroundColor: colors.elevated,
     borderRadius: radius.md,
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.hairline,

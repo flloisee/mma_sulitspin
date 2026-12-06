@@ -53,7 +53,7 @@ export default function Profile() {
       <Card style={styles.vip}>
         <View style={styles.vipHead}>
           <Text variant="label" style={styles.muted}>
-            VIP TIER
+            VIP tier
           </Text>
           <Text variant="heading" style={styles.gold}>
             {tier.current.name}

@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -50,7 +50,7 @@ export function GameShell({
             onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
             style={({ pressed }) => [styles.back, pressed && { transform: [{ scale: 0.9 }] }]}
           >
-            <Ionicons name="chevron-back" size={24} color={colors.text} />
+            <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
           </Pressable>
           <View style={styles.titleWrap}>
             <Text variant="title" numberOfLines={1}>

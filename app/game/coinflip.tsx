@@ -135,7 +135,7 @@ export default function CoinFlip() {
         </View>
         <Text variant="caption" style={styles.caption}>
           {landed
-            ? `Landed on ${landed}.`
+            ? `Landed on ${landed}`
             : 'Pick a side. 47% win chance, 2x payout.'}
         </Text>
       </View>

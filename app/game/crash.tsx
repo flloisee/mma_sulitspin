@@ -111,7 +111,7 @@ export default function Crash() {
     >
       <View style={styles.stage}>
         <Text variant="label" style={styles.kicker}>
-          {busy ? 'CURRENT MULTIPLIER' : result ? 'ROUND OVER' : 'READY'}
+          {busy ? 'Current multiplier' : result ? 'Round over' : 'Ready'}
         </Text>
         <Text
           style={[
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
   },
-  kicker: { color: colors.muted, letterSpacing: 2, fontSize: 11 },
+  kicker: { color: colors.muted },
   value: {
     fontFamily: 'SpaceGrotesk_700Bold',
     fontSize: 64,

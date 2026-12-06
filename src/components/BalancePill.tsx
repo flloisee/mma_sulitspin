@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { peso } from '../format';
 import { useStore } from '../store';
@@ -32,7 +32,7 @@ export function BalancePill({ compact = false }: { compact?: boolean }) {
         onPress={() => setHideBalance(!hidden)}
         style={({ pressed }) => [styles.eye, pressed && { transform: [{ scale: 0.9 }] }]}
       >
-        <Ionicons name={hidden ? 'eye-off' : 'eye'} size={18} color={colors.muted} />
+        <MaterialCommunityIcons name={hidden ? 'eye-off' : 'eye'} size={18} color={colors.muted} />
       </Pressable>
     </View>
   );
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     backgroundColor: colors.elevated,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     paddingVertical: 8,
     paddingHorizontal: 14,
     borderWidth: StyleSheet.hairlineWidth,
@@ -52,7 +52,7 @@ const styles = StyleSheet.create({
   },
   compact: { paddingVertical: 6, paddingHorizontal: 12 },
   labels: { alignItems: 'flex-end' },
-  caption: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  caption: { color: colors.muted },
   value: { fontVariant: ['tabular-nums'] },
   eye: { padding: 2 },
 });

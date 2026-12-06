@@ -42,7 +42,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.gold,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: radius.pill,
+    borderRadius: radius.sm,
     zIndex: 30,
   },
   text: { color: colors.ink, fontFamily: 'Inter_600SemiBold' },

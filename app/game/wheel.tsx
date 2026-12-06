@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -131,7 +131,7 @@ export default function Wheel() {
     >
       <View style={styles.wheelWrap}>
         <View style={styles.pointer}>
-          <Ionicons name="caret-down" size={22} color={colors.gold} />
+          <MaterialCommunityIcons name="menu-down" size={22} color={colors.gold} />
         </View>
         <Animated.View style={[styles.wheel, rotationStyle]}>
           <Svg width={SIZE} height={SIZE}>
@@ -161,7 +161,7 @@ export default function Wheel() {
         </Animated.View>
         <View style={styles.hub}>
           <Text variant="label" style={styles.hubText}>
-            SPIN
+            Spin
           </Text>
         </View>
       </View>
@@ -197,7 +197,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  hubText: { color: colors.ink, fontSize: 10, letterSpacing: 0.8 },
+  hubText: { color: colors.ink, fontSize: 10, letterSpacing: 0 },
   errorCard: { borderColor: 'rgba(255,107,107,0.4)', gap: 10 },
   errorText: { color: colors.coral },
 });

@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -74,7 +74,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
       <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
         <View style={styles.receiptWrap}>
           <View style={styles.check}>
-            <Ionicons name="checkmark" size={32} color={colors.jade} />
+            <MaterialCommunityIcons name="check" size={32} color={colors.jade} />
           </View>
           <Text variant="title">
             {mode === 'deposit' ? 'Deposit complete' : 'Withdrawal complete'}
@@ -108,7 +108,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
             onPress={() => router.back()}
             style={({ pressed }) => [styles.close, pressed && { opacity: 0.6 }]}
           >
-            <Ionicons name="close" size={22} color={colors.text} />
+            <MaterialCommunityIcons name="close" size={22} color={colors.text} />
           </Pressable>
         </View>
 
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.muted },
   gold: { color: colors.gold },
   field: { gap: 6 },
-  label: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  label: { color: colors.muted },
   amountRow: {
     flexDirection: 'row',
     alignItems: 'center',

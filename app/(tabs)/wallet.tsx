@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   stat: { flex: 1, gap: 2 },
   statValue: { fontVariant: ['tabular-nums'] },
   group: { gap: 8 },
-  groupLabel: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.8 },
+  groupLabel: { color: colors.muted },
   groupCard: { paddingVertical: 4 },
   txnRow: {
     flexDirection: 'row',

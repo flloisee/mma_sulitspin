@@ -1,4 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,10 +8,12 @@ function TabIcon({
   name,
   focused,
 }: {
-  name: ComponentProps<typeof Ionicons>['name'];
+  name: ComponentProps<typeof MaterialCommunityIcons>['name'];
   focused: boolean;
 }) {
-  return <Ionicons name={name} size={21} color={focused ? colors.gold : colors.muted} />;
+  return (
+    <MaterialCommunityIcons name={name} size={21} color={focused ? colors.gold : colors.muted} />
+  );
 }
 
 export default function TabsLayout() {
@@ -45,7 +47,7 @@ export default function TabsLayout() {
           options={{
             title: 'Games',
             tabBarAccessibilityLabel: 'Games tab',
-            tabBarIcon: ({ focused }) => <TabIcon name="game-controller" focused={focused} />,
+            tabBarIcon: ({ focused }) => <TabIcon name="gamepad-variant" focused={focused} />,
           }}
         />
         <Tabs.Screen
@@ -61,7 +63,7 @@ export default function TabsLayout() {
           options={{
             title: 'Profile',
             tabBarAccessibilityLabel: 'Profile tab',
-            tabBarIcon: ({ focused }) => <TabIcon name="person" focused={focused} />,
+            tabBarIcon: ({ focused }) => <TabIcon name="account" focused={focused} />,
           }}
         />
       </Tabs>

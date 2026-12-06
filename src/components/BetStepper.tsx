@@ -80,7 +80,7 @@ export function BetStepper({
 const styles = StyleSheet.create({
   wrap: { gap: 10 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  label: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  label: { color: colors.muted },
   limits: { color: colors.muted, fontVariant: ['tabular-nums'] },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   amount: { flex: 1, textAlign: 'center', fontVariant: ['tabular-nums'] },

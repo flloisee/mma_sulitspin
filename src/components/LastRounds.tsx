@@ -51,7 +51,7 @@ export function LastRounds({ game }: { game: GameId }) {
 
 const styles = StyleSheet.create({
   wrap: { gap: 8 },
-  title: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  title: { color: colors.muted },
   row: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' },
   empty: { color: colors.muted },
   pill: {

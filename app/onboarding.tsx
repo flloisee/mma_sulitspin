@@ -1,6 +1,4 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -55,14 +53,9 @@ export default function Onboarding() {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.brand}>
-            <LinearGradient
-              colors={[colors.gold, '#C99A35']}
-              style={styles.logo}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-            >
+            <View style={styles.logo}>
               <MaterialCommunityIcons name="ferris-wheel" size={42} color={colors.ink} />
-            </LinearGradient>
+            </View>
             <Text variant="display" style={styles.brandName}>
               SulitSpin
             </Text>
@@ -122,7 +115,7 @@ export default function Onboarding() {
                   hitSlop={10}
                   onPress={() => setShowPassword((shown) => !shown)}
                 >
-                  <Ionicons
+                  <MaterialCommunityIcons
                     name={showPassword ? 'eye-off' : 'eye'}
                     size={18}
                     color={colors.muted}
@@ -147,7 +140,7 @@ export default function Onboarding() {
               style={styles.checkRow}
             >
               <View style={[styles.checkbox, adult && styles.checkboxOn]}>
-                {adult ? <Ionicons name="checkmark" size={15} color={colors.ink} /> : null}
+                {adult ? <MaterialCommunityIcons name="check" size={15} color={colors.ink} /> : null}
               </View>
               <Text variant="body" style={styles.checkLabel}>
                 I confirm I am 18 or older.
@@ -178,6 +171,7 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 24,
+    backgroundColor: colors.gold,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 8,
@@ -186,7 +180,7 @@ const styles = StyleSheet.create({
   tagline: { color: colors.muted, textAlign: 'center' },
   form: { gap: 14 },
   field: { gap: 6 },
-  fieldLabel: { color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.6 },
+  fieldLabel: { color: colors.muted },
   input: {
     backgroundColor: colors.elevated,
     borderRadius: radius.sm,
