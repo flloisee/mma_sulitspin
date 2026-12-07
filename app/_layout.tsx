@@ -16,6 +16,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { VipToast } from '../src/components/VipToast';
+import { setupDevNotifications } from '../src/devNotifications';
 import { useTheme } from '../src/hooks';
 import { hydrateStore, useStore } from '../src/store';
 
@@ -39,6 +40,8 @@ export default function RootLayout() {
   useEffect(() => {
     hydrateStore(useStore).catch(() => {});
   }, []);
+
+  useEffect(() => setupDevNotifications(), []);
 
   useEffect(() => {
     if (fontsReady && hydrated) SplashScreen.hideAsync().catch(() => {});

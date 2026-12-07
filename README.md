@@ -17,7 +17,26 @@ npm run typecheck
 npm test
 ```
 
-Tests cover the two automated seams: pure game evaluators in `src/games/` and the wallet store in `src/store/store.ts`, both against in-memory storage.
+Tests cover the pure game evaluators in `src/games/`, the wallet store in `src/store/store.ts` (against in-memory storage), and dev notification helpers in `src/devNotifications.ts`.
+
+## Dev notifications
+
+Trigger local OS notifications on your phone from a second terminal over Wi-Fi (`__DEV__` only; disabled in production builds).
+
+1. Start `npx expo start` and open the app in Expo Go on the same Wi-Fi network (allow notifications when prompted).
+2. In a second terminal, run:
+
+```bash
+npm run notify
+```
+
+3. Wait for `Phone connected (<ip>).` (press `r` in Expo's terminal to reload if the app was already open).
+4. Press `1`, `2`, or `3` (`q` to quit):
+   - `1` → `BONUS UNLOCKED!`
+   - `2` → `WELCOME BACK, BERTING_VIP! YOUR BONUS IS WAITING.`
+   - `3` → `WE MISS YOU, JOMAR! ₱200 FREE SPINS.`
+
+The terminal prints `Phone -> [id] scheduled (...)` once the phone schedules the banner. Messages live in `DEV_NOTIFICATIONS` (`src/devNotifications.ts`) and `PRESETS` (`scripts/notify.mjs`); these items are also registered in `DevSettings` (`m` in Expo's terminal). To test the parser and presets: `npm test -- devNotifications.test.ts`.
 
 ## Reset data
 
