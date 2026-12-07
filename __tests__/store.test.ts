@@ -196,11 +196,11 @@ describe('daily bonus', () => {
 });
 
 describe('settings and reset', () => {
-  test('toggles persist', async () => {
+  test('toggles persist, except hideBalance resets to true on launch', async () => {
     const first = setup();
     first.store.getState().register('09171236789');
     first.store.getState().setHaptics(false);
-    first.store.getState().setHideBalance(true);
+    first.store.getState().setHideBalance(false);
     first.store.getState().setTheme('dark');
     await flush();
 
@@ -229,7 +229,7 @@ describe('settings and reset', () => {
     await flush();
     expect(store.getState().settings).toEqual({
       haptics: true,
-      hideBalance: false,
+      hideBalance: true,
       theme: 'light',
     });
   });

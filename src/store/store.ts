@@ -103,7 +103,7 @@ const emptyWallet = (): Wallet => ({
 
 const defaultSettings = (): Settings => ({
   haptics: true,
-  hideBalance: false,
+  hideBalance: true,
   theme: 'light',
 });
 
@@ -343,6 +343,19 @@ export function createSulitspinStore(
           ledger: state.ledger,
           settings: state.settings,
         }),
+        merge: (persisted, current) => {
+          const p = (persisted ?? {}) as Partial<StoreState>;
+          return {
+            ...current,
+            ...p,
+            settings: {
+              ...current.settings,
+              ...p.settings,
+              // Always mask balance on app start regardless of last session
+              hideBalance: true,
+            },
+          };
+        },
       },
     ),
   );
