@@ -1,20 +1,44 @@
 import { router } from 'expo-router';
+import { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Button, Card, Screen, SectionHeader, Text } from '../../src/components/ui';
+import {
+  Button,
+  Card,
+  Screen,
+  SectionHeader,
+  Text,
+} from '../../src/components/ui';
 import { peso, signedPeso } from '../../src/format';
+import { useTheme } from '../../src/hooks';
 import { txnTitle } from '../../src/labels';
-import { useStore } from '../../src/store';
-import { colors } from '../../src/theme';
-import { dayLabel, localDateKey } from '../../src/time';
 import type { Txn } from '../../src/store';
+import { useStore } from '../../src/store';
+import { fonts, space, type ThemeColors } from '../../src/theme';
+import { dayLabel, localDateKey } from '../../src/time';
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({
+  label,
+  value,
+  tone,
+  colors,
+}: {
+  label: string;
+  value: string;
+  tone?: string;
+  colors: ThemeColors;
+}) {
   return (
-    <View style={styles.stat}>
-      <Text variant="caption" style={styles.muted}>
+    <View style={{ flex: 1, gap: space.xs }}>
+      <Text variant="caption" style={{ color: colors.muted }}>
         {label}
       </Text>
-      <Text variant="heading" style={styles.statValue}>
+      <Text
+        variant="heading"
+        style={[
+          { fontFamily: fonts.display, fontVariant: ['tabular-nums'] },
+          tone ? { color: tone } : null,
+        ]}
+      >
         {value}
       </Text>
     </View>
@@ -25,6 +49,8 @@ export default function WalletScreen() {
   const wallet = useStore((state) => state.wallet);
   const ledger = useStore((state) => state.ledger);
   const hidden = useStore((state) => state.settings.hideBalance);
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   const groups: { key: string; txns: Txn[] }[] = [];
   for (const txn of ledger) {
@@ -34,14 +60,14 @@ export default function WalletScreen() {
     else groups.push({ key, txns: [txn] });
   }
 
+  const net = wallet.lifetimeWon - wallet.lifetimeWagered;
+
   return (
     <Screen>
-      <View style={styles.head}>
-        <Text variant="display">Wallet</Text>
-      </View>
+      <Text variant="display">Wallet</Text>
 
       <Card style={styles.balanceCard}>
-        <Text variant="label" style={styles.muted}>
+        <Text variant="caption" style={styles.muted}>
           Available balance
         </Text>
         <Text
@@ -53,12 +79,12 @@ export default function WalletScreen() {
         </Text>
         <View style={styles.actions}>
           <Button
-            title="Deposit"
+            title="Cash in"
             onPress={() => router.push('/deposit')}
             style={styles.action}
           />
           <Button
-            title="Withdraw"
+            title="Cash out"
             variant="ghost"
             onPress={() => router.push('/withdraw')}
             style={styles.action}
@@ -66,99 +92,149 @@ export default function WalletScreen() {
         </View>
       </Card>
 
-      <SectionHeader title="Stats" />
-      <Card style={styles.statsCard}>
-        <View style={styles.statsRow}>
-          <Stat label="Deposited" value={peso(wallet.lifetimeDeposited)} />
-          <Stat label="Wagered" value={peso(wallet.lifetimeWagered)} />
-        </View>
-        <View style={styles.statsRow}>
-          <Stat label="Won" value={peso(wallet.lifetimeWon)} />
-          <Stat label="Biggest win" value={peso(wallet.biggestWin)} />
-        </View>
-        <View style={styles.statsRow}>
-          <Stat label="Rounds played" value={String(wallet.roundsPlayed)} />
-          <Stat
-            label="Net profit"
-            value={signedPeso(wallet.lifetimeWon - wallet.lifetimeWagered)}
-          />
-        </View>
-      </Card>
-
-      <SectionHeader title="History" />
-      {groups.length === 0 ? (
-        <Card>
-          <Text variant="caption" style={styles.muted}>
-            No transactions yet. Deposit or play to start your record.
-          </Text>
+      <View style={styles.section}>
+        <SectionHeader title="Account summary" />
+        <Card style={styles.statsCard}>
+          <View style={styles.statsRow}>
+            <Stat
+              label="Deposited"
+              value={peso(wallet.lifetimeDeposited)}
+              colors={colors}
+            />
+            <Stat
+              label="Wagered"
+              value={peso(wallet.lifetimeWagered)}
+              colors={colors}
+            />
+          </View>
+          <View style={[styles.statsRow, styles.statsDivider]}>
+            <Stat
+              label="Total won"
+              value={peso(wallet.lifetimeWon)}
+              colors={colors}
+            />
+            <Stat
+              label="Biggest win"
+              value={peso(wallet.biggestWin)}
+              tone={wallet.biggestWin > 0 ? colors.accentText : undefined}
+              colors={colors}
+            />
+          </View>
+          <View style={[styles.statsRow, styles.statsDivider]}>
+            <Stat
+              label="Rounds"
+              value={String(wallet.roundsPlayed)}
+              colors={colors}
+            />
+            <Stat
+              label="Net"
+              value={signedPeso(net)}
+              tone={net >= 0 ? colors.positive : colors.negative}
+              colors={colors}
+            />
+          </View>
         </Card>
-      ) : (
-        groups.map((group) => (
-          <View key={group.key} style={styles.group}>
-            <Text variant="caption" style={styles.groupLabel}>
-              {dayLabel(group.key)}
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Transactions" />
+        {groups.length === 0 ? (
+          <Card>
+            <Text variant="caption" style={styles.muted}>
+              No transactions yet · Cash in or play a round
             </Text>
-            <Card style={styles.groupCard}>
-              {group.txns.map((txn, index) => (
-                <View
-                  key={txn.id}
-                  style={[styles.txnRow, index > 0 && styles.txnBorder]}
-                >
-                  <View style={styles.txnCopy}>
-                    <Text variant="body">{txnTitle(txn)}</Text>
-                    <Text variant="caption" style={styles.muted}>
-                      {new Date(txn.at).toLocaleTimeString('en-PH', {
-                        hour: 'numeric',
-                        minute: '2-digit',
-                      })}
-                      {'  ·  balance '}
-                      {peso(txn.balanceAfter)}
+          </Card>
+        ) : (
+          groups.map((group) => (
+            <View key={group.key} style={styles.group}>
+              <Text variant="caption" style={styles.groupLabel}>
+                {dayLabel(group.key)}
+              </Text>
+              <Card style={styles.groupCard}>
+                {group.txns.map((txn, index) => (
+                  <View
+                    key={txn.id}
+                    style={[styles.txnRow, index > 0 && styles.txnBorder]}
+                  >
+                    <View style={styles.txnCopy}>
+                      <Text variant="label">{txnTitle(txn)}</Text>
+                      <Text variant="caption" style={styles.muted}>
+                        {new Date(txn.at).toLocaleTimeString('en-PH', {
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}
+                        {' · Bal '}
+                        {peso(txn.balanceAfter)}
+                      </Text>
+                    </View>
+                    <Text
+                      variant="label"
+                      style={[
+                        styles.txnAmount,
+                        {
+                          color:
+                            txn.amount >= 0 ? colors.positive : colors.negative,
+                        },
+                      ]}
+                    >
+                      {signedPeso(txn.amount)}
                     </Text>
                   </View>
-                  <Text
-                    variant="label"
-                    style={[
-                      styles.txnAmount,
-                      { color: txn.amount >= 0 ? colors.jade : colors.coral },
-                    ]}
-                  >
-                    {signedPeso(txn.amount)}
-                  </Text>
-                </View>
-              ))}
-            </Card>
-          </View>
-        ))
-      )}
+                ))}
+              </Card>
+            </View>
+          ))
+        )}
+      </View>
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  muted: { color: colors.muted },
-  balanceCard: { gap: 10 },
-  balance: { fontVariant: ['tabular-nums'], fontSize: 34, lineHeight: 40 },
-  actions: { flexDirection: 'row', gap: 10, marginTop: 4 },
-  action: { flex: 1 },
-  statsCard: { gap: 16 },
-  statsRow: { flexDirection: 'row', gap: 12 },
-  stat: { flex: 1, gap: 2 },
-  statValue: { fontVariant: ['tabular-nums'] },
-  group: { gap: 8 },
-  groupLabel: { color: colors.muted },
-  groupCard: { paddingVertical: 4 },
-  txnRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingVertical: 10,
-    gap: 12,
-  },
-  txnBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.hairline,
-  },
-  txnCopy: { flex: 1, gap: 1 },
-  txnAmount: { fontVariant: ['tabular-nums'] },
-});
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    muted: { color: colors.muted },
+    section: { gap: space.md },
+    balanceCard: {
+      padding: space.xl,
+      gap: space.md,
+    },
+    balance: {
+      color: colors.text,
+      fontFamily: fonts.display,
+      fontVariant: ['tabular-nums'],
+      fontSize: 36,
+      lineHeight: 42,
+      letterSpacing: -0.6,
+    },
+    actions: { flexDirection: 'row', gap: space.md, marginTop: space.xs },
+    action: { flex: 1 },
+    statsCard: { paddingVertical: space.xs },
+    statsRow: {
+      flexDirection: 'row',
+      gap: space.md,
+      paddingVertical: space.md,
+    },
+    statsDivider: {
+      borderTopWidth: 1,
+      borderTopColor: colors.hairline,
+    },
+    group: { gap: space.sm },
+    groupLabel: { color: colors.muted },
+    groupCard: { paddingVertical: space.xs },
+    txnRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingVertical: space.md,
+      gap: space.md,
+    },
+    txnBorder: {
+      borderTopWidth: 1,
+      borderTopColor: colors.hairline,
+    },
+    txnCopy: { flex: 1, gap: space.xs },
+    txnAmount: {
+      fontFamily: fonts.uiBold,
+      fontVariant: ['tabular-nums'],
+    },
+  });

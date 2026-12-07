@@ -8,6 +8,7 @@ import {
   type GameId,
 } from '../games/config';
 import { localDateKey } from '../time';
+import type { ThemeMode } from '../theme';
 import { isValidMobile } from '../validation';
 
 export interface PendingRound {
@@ -46,6 +47,7 @@ export interface Txn {
 export interface Settings {
   haptics: boolean;
   hideBalance: boolean;
+  theme: ThemeMode;
 }
 
 export interface Player {
@@ -80,6 +82,7 @@ export interface StoreActions {
   settlePending: () => Txn | null;
   setHaptics: (on: boolean) => void;
   setHideBalance: (on: boolean) => void;
+  setTheme: (theme: ThemeMode) => void;
   setHydrated: () => void;
   resetDemo: () => Promise<void>;
 }
@@ -98,7 +101,11 @@ const emptyWallet = (): Wallet => ({
   pending: null,
 });
 
-const defaultSettings = (): Settings => ({ haptics: true, hideBalance: false });
+const defaultSettings = (): Settings => ({
+  haptics: true,
+  hideBalance: false,
+  theme: 'light',
+});
 
 const assertAmount = (amount: number) => {
   if (!Number.isInteger(amount) || amount <= 0) {
@@ -310,6 +317,8 @@ export function createSulitspinStore(
 
         setHideBalance: (on) =>
           set({ settings: { ...get().settings, hideBalance: on } }),
+
+        setTheme: (theme) => set({ settings: { ...get().settings, theme } }),
 
         setHydrated: () => set({ hydrated: true }),
 

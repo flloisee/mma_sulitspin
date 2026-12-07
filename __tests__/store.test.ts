@@ -201,11 +201,16 @@ describe('settings and reset', () => {
     first.store.getState().register('09171236789');
     first.store.getState().setHaptics(false);
     first.store.getState().setHideBalance(true);
+    first.store.getState().setTheme('dark');
     await flush();
 
     const second = createSulitspinStore(first.storage, { now: () => Date.now() });
     await hydrateStore(second);
-    expect(second.getState().settings).toEqual({ haptics: false, hideBalance: true });
+    expect(second.getState().settings).toEqual({
+      haptics: false,
+      hideBalance: true,
+      theme: 'dark',
+    });
   });
 
   test('reset clears the session, wallet and ledger', async () => {
@@ -222,6 +227,10 @@ describe('settings and reset', () => {
     expect(store.getState().wallet.roundsPlayed).toBe(0);
     expect(store.getState().ledger).toEqual([]);
     await flush();
-    expect(store.getState().settings).toEqual({ haptics: true, hideBalance: false });
+    expect(store.getState().settings).toEqual({
+      haptics: true,
+      hideBalance: false,
+      theme: 'light',
+    });
   });
 });

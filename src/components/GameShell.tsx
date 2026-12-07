@@ -1,16 +1,18 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GAME_CONFIG, type GameId } from '../games/config';
+import { useTheme } from '../hooks';
 import type { Txn } from '../store';
-import { colors } from '../theme';
+import { radius, space, type ThemeColors } from '../theme';
 import { BalancePill } from './BalancePill';
 import { BetStepper } from './BetStepper';
 import { LastRounds } from './LastRounds';
 import { ResultBanner } from './ResultBanner';
-import { Button, Card, Text } from './ui';
+import { Button, Card, PressableScale, Text } from './ui';
 
 export function GameShell({
   game,
@@ -19,6 +21,7 @@ export function GameShell({
   onStake,
   busy,
   actionLabel,
+  actionVariant = 'accent',
   onAction,
   actionDisabled = false,
   actionLoading,
@@ -32,6 +35,7 @@ export function GameShell({
   onStake: (value: number) => void;
   busy: boolean;
   actionLabel: string;
+  actionVariant?: 'primary' | 'accent' | 'crimson' | 'ghost' | 'danger';
   onAction: () => void;
   actionDisabled?: boolean;
   actionLoading?: boolean;
@@ -39,21 +43,31 @@ export function GameShell({
   children: ReactNode;
   overlay?: ReactNode;
 }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
+
   return (
     <View style={styles.root}>
       <SafeAreaView edges={['top']} style={styles.root}>
         <View style={styles.header}>
-          <Pressable
+          <PressableScale
+            scaleTo={0.94}
             accessibilityRole="button"
             accessibilityLabel="Go back"
             hitSlop={8}
-            onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
-            style={({ pressed }) => [styles.back, pressed && { transform: [{ scale: 0.9 }] }]}
+            onPress={() =>
+              router.canGoBack() ? router.back() : router.replace('/(tabs)')
+            }
+            style={styles.back}
           >
-            <MaterialCommunityIcons name="chevron-left" size={24} color={colors.text} />
-          </Pressable>
+            <MaterialCommunityIcons
+              name="chevron-left"
+              size={20}
+              color={colors.text}
+            />
+          </PressableScale>
           <View style={styles.titleWrap}>
-            <Text variant="title" numberOfLines={1}>
+            <Text variant="heading" numberOfLines={1}>
               {title}
             </Text>
           </View>
@@ -65,19 +79,32 @@ export function GameShell({
         >
           {children}
           {result ? <ResultBanner txn={result} /> : null}
-          <Card style={styles.hint}>
+          <Card style={styles.betCard}>
+            <BetStepper
+              game={game}
+              value={stake}
+              onChange={onStake}
+              disabled={busy}
+            />
+            <Button
+              title={actionLabel}
+              variant={actionVariant}
+              onPress={onAction}
+              disabled={actionDisabled}
+              loading={actionLoading ?? busy}
+            />
+          </Card>
+          <LastRounds game={game} />
+          <View style={styles.hintRow}>
+            <MaterialCommunityIcons
+              name="information-outline"
+              size={16}
+              color={colors.muted}
+            />
             <Text variant="caption" style={styles.hintText}>
               {GAME_CONFIG[game].hint}
             </Text>
-          </Card>
-          <LastRounds game={game} />
-          <BetStepper game={game} value={stake} onChange={onStake} disabled={busy} />
-          <Button
-            title={actionLabel}
-            onPress={onAction}
-            disabled={actionDisabled}
-            loading={actionLoading ?? busy}
-          />
+          </View>
         </ScrollView>
       </SafeAreaView>
       {overlay}
@@ -85,28 +112,42 @@ export function GameShell({
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.ink },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingHorizontal: 16,
-    paddingTop: 6,
-    paddingBottom: 12,
-  },
-  back: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.hairline,
-  },
-  titleWrap: { flex: 1 },
-  content: { padding: 20, paddingTop: 4, paddingBottom: 40, gap: 16 },
-  hint: { padding: 12, backgroundColor: colors.surface },
-  hintText: { color: colors.muted },
-});
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    root: { flex: 1, backgroundColor: colors.ink },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.md,
+      paddingHorizontal: space.xl,
+      paddingVertical: space.md,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.hairline,
+      backgroundColor: colors.ink,
+    },
+    back: {
+      width: 36,
+      height: 36,
+      borderRadius: radius.sm,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.surface,
+      borderWidth: 1,
+      borderColor: colors.hairlineStrong,
+    },
+    titleWrap: { flex: 1 },
+    content: {
+      paddingHorizontal: space.xl,
+      paddingTop: space.lg,
+      paddingBottom: space.section,
+      gap: space.lg,
+    },
+    betCard: { gap: space.lg },
+    hintRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+      paddingHorizontal: space.xs,
+    },
+    hintText: { flex: 1, color: colors.muted },
+  });

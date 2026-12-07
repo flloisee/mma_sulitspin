@@ -6,7 +6,7 @@ import {
 } from '@expo-google-fonts/inter';
 import {
   SpaceGrotesk_500Medium,
-  SpaceGrotesk_700Bold,
+  SpaceGrotesk_600SemiBold,
   useFonts as useSpaceFonts,
 } from '@expo-google-fonts/space-grotesk';
 import { Stack } from 'expo-router';
@@ -16,8 +16,8 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { VipToast } from '../src/components/VipToast';
+import { useTheme } from '../src/hooks';
 import { hydrateStore, useStore } from '../src/store';
-import { colors } from '../src/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -29,10 +29,11 @@ export default function RootLayout() {
   });
   const [spaceLoaded] = useSpaceFonts({
     SpaceGrotesk_500Medium,
-    SpaceGrotesk_700Bold,
+    SpaceGrotesk_600SemiBold,
   });
   const hydrated = useStore((state) => state.hydrated);
   const session = useStore((state) => state.session);
+  const { colors, isDark } = useTheme();
   const fontsReady = interLoaded && spaceLoaded;
 
   useEffect(() => {
@@ -48,7 +49,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.ink }}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style={isDark ? 'light' : 'dark'} />
         <Stack
           screenOptions={{
             headerShown: false,

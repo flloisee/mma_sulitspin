@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { JACKPOT_BASE, JACKPOT_PER_SECOND, type GameId } from './games/config';
 import { useStore } from './store';
+import { themes } from './theme';
+
+export function useTheme() {
+  const mode = useStore((state) => state.settings.theme ?? 'light');
+  return { mode, isDark: mode === 'dark', colors: themes[mode] };
+}
 
 const EPOCH = Date.now();
 

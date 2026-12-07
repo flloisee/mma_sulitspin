@@ -1,15 +1,21 @@
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 import { GameShell } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
 import { Button, Card, Text } from '../../src/components/ui';
+import { peso } from '../../src/format';
 import { beginnerBestChance } from '../../src/games/config';
-import { hasCrashed, multiplierAt, sampleCrashPoint } from '../../src/games/crash';
+import {
+  hasCrashed,
+  multiplierAt,
+  sampleCrashPoint,
+} from '../../src/games/crash';
 import { haptic } from '../../src/haptics';
-import { useGameTimers, useSettleOnUnmount } from '../../src/hooks';
+import { useGameTimers, useSettleOnUnmount, useTheme } from '../../src/hooks';
 import { useStore, type Txn } from '../../src/store';
-import { colors, radius } from '../../src/theme';
+import { fonts, radius, space, type ThemeColors } from '../../src/theme';
 
 interface Round {
   id: string;
@@ -18,7 +24,24 @@ interface Round {
   point: number;
 }
 
+const CHART_W = 300;
+const CHART_H = 152;
+const PAD = 12;
+
+function buildCurve(mult: number) {
+  const progress = Math.min(1, Math.log(Math.max(1, mult)) / Math.log(12));
+  const endX = PAD + progress * (CHART_W - PAD * 2);
+  const endY = CHART_H - PAD - Math.pow(progress, 1.35) * (CHART_H - PAD * 2);
+  const ctrlX = PAD + progress * (CHART_W - PAD * 2) * 0.65;
+  const ctrlY = CHART_H - PAD;
+  const line = `M ${PAD} ${CHART_H - PAD} Q ${ctrlX} ${ctrlY} ${endX} ${endY}`;
+  const area = `${line} L ${endX} ${CHART_H - PAD} Z`;
+  return { line, area, endX, endY };
+}
+
 export default function Crash() {
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
   const [stake, setStake] = useState(20);
   const [busy, setBusy] = useState(false);
   const [multiplier, setMultiplier] = useState(1);
@@ -48,8 +71,8 @@ export default function Crash() {
       haptic('error');
       setError(
         begun.error === 'insufficient'
-          ? { message: 'Not enough balance for this bet.', deposit: true }
-          : { message: 'Invalid bet. Adjust the stake.', deposit: false },
+          ? { message: 'Not enough balance for this stake', deposit: true }
+          : { message: 'Invalid bet · Adjust the stake', deposit: false },
       );
       return;
     }
@@ -68,7 +91,7 @@ export default function Crash() {
       const value = multiplierAt(elapsed, current.point);
       setMultiplier(value);
       if (hasCrashed(elapsed, current.point)) crashNow();
-    }, 80);
+    }, 60);
   };
 
   const cashOut = () => {
@@ -91,6 +114,16 @@ export default function Crash() {
   };
 
   const bust = result?.game === 'crash' && result.payout === 0;
+  const cashedOut = result?.game === 'crash' && result.payout > 0;
+  const livePayout = Math.floor(stake * multiplier);
+  const curve = buildCurve(multiplier);
+  const strokeColor = bust
+    ? '#E5584F'
+    : busy
+      ? '#4CC38A'
+      : cashedOut
+        ? colors.accentBright
+        : colors.stageMuted;
 
   return (
     <GameShell
@@ -99,7 +132,8 @@ export default function Crash() {
       stake={stake}
       onStake={setStake}
       busy={busy}
-      actionLabel={busy ? 'Cash out' : 'Start round'}
+      actionLabel={busy ? `Cash out ${peso(livePayout)}` : 'Place bet'}
+      actionVariant={busy ? 'crimson' : 'accent'}
       onAction={busy ? cashOut : start}
       actionLoading={false}
       result={result}
@@ -109,27 +143,86 @@ export default function Crash() {
         ) : undefined
       }
     >
-      <View style={styles.stage}>
-        <Text variant="label" style={styles.kicker}>
-          {busy ? 'Current multiplier' : result ? 'Round over' : 'Ready'}
-        </Text>
-        <Text
-          style={[
-            styles.value,
-            { color: bust ? colors.coral : busy ? colors.gold : colors.text },
-          ]}
-        >
-          {multiplier.toFixed(2)}x
-        </Text>
-        <Text variant="caption" style={styles.caption}>
-          {busy
-            ? 'Cash out before it crashes. Timing uses the wall clock, so it stays fair in the background.'
-            : bust
-              ? 'Crashed. Nothing to recover.'
-              : result
-                ? 'Your win has been paid.'
-                : '4% instant crash. Up to 50x. You choose when to cash out.'}
-        </Text>
+      <View style={[styles.stage, bust && styles.stageBust]}>
+        <View style={styles.stageTop}>
+          <Text variant="caption" style={styles.statusText}>
+            {busy
+              ? 'Climbing'
+              : bust
+                ? 'Crashed'
+                : cashedOut
+                  ? 'Cashed out'
+                  : 'Ready'}
+          </Text>
+          <Text variant="caption" style={styles.capText}>
+            Max 50x
+          </Text>
+        </View>
+
+        <View style={styles.chartWrap}>
+          <Svg width="100%" height={CHART_H} viewBox={`0 0 ${CHART_W} ${CHART_H}`}>
+            {[0.25, 0.5, 0.75, 1].map((step) => {
+              const y = PAD + (1 - step) * (CHART_H - PAD * 2);
+              return (
+                <Line
+                  key={step}
+                  x1={PAD}
+                  y1={y}
+                  x2={CHART_W - PAD}
+                  y2={y}
+                  stroke={colors.stageHairline}
+                  strokeWidth={1}
+                />
+              );
+            })}
+            <Path
+              d={curve.area}
+              fill={
+                bust
+                  ? 'rgba(229,88,79,0.16)'
+                  : busy
+                    ? 'rgba(76,195,138,0.16)'
+                    : 'rgba(229,169,36,0.12)'
+              }
+            />
+            <Path
+              d={curve.line}
+              fill="none"
+              stroke={strokeColor}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            />
+            <Circle cx={curve.endX} cy={curve.endY} r={4.5} fill={strokeColor} />
+          </Svg>
+
+          <View pointerEvents="none" style={styles.readoutOverlay}>
+            <Text
+              style={[
+                styles.value,
+                {
+                  color: bust
+                    ? '#E5584F'
+                    : busy
+                      ? colors.accentBright
+                      : cashedOut
+                        ? '#4CC38A'
+                        : colors.stageText,
+                },
+              ]}
+            >
+              {multiplier.toFixed(2)}x
+            </Text>
+            <Text variant="caption" style={styles.subReadout}>
+              {busy
+                ? `Current payout ${peso(livePayout)}`
+                : bust
+                  ? 'Round busted'
+                  : cashedOut
+                    ? `Paid ${peso(result.payout)}`
+                    : 'Place bet to launch'}
+            </Text>
+          </View>
+        </View>
       </View>
 
       {error ? (
@@ -139,7 +232,7 @@ export default function Crash() {
           </Text>
           {error.deposit ? (
             <Button
-              title="Deposit"
+              title="Cash in"
               variant="ghost"
               onPress={() => router.push('/deposit')}
             />
@@ -150,25 +243,55 @@ export default function Crash() {
   );
 }
 
-const styles = StyleSheet.create({
-  stage: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.hairline,
-    paddingVertical: 36,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-    gap: 8,
-  },
-  kicker: { color: colors.muted },
-  value: {
-    fontFamily: 'SpaceGrotesk_700Bold',
-    fontSize: 64,
-    lineHeight: 72,
-    fontVariant: ['tabular-nums'],
-  },
-  caption: { color: colors.muted, textAlign: 'center' },
-  errorCard: { borderColor: 'rgba(255,107,107,0.4)', gap: 10 },
-  errorText: { color: colors.coral },
-});
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    stage: {
+      backgroundColor: colors.stageBg,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: colors.stageHairline,
+      padding: space.xl,
+      gap: space.md,
+    },
+    stageBust: {
+      borderColor: colors.negativeBorder,
+    },
+    stageTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    statusText: { color: colors.stageText },
+    capText: {
+      color: colors.stageMuted,
+      fontVariant: ['tabular-nums'],
+    },
+    chartWrap: {
+      height: CHART_H,
+      borderRadius: radius.md,
+      backgroundColor: colors.stageSurface,
+      borderWidth: 1,
+      borderColor: colors.stageHairline,
+      overflow: 'hidden',
+      justifyContent: 'center',
+    },
+    readoutOverlay: {
+      position: 'absolute',
+      left: space.lg,
+      top: space.lg,
+      gap: space.xs,
+    },
+    value: {
+      fontFamily: fonts.display,
+      fontSize: 44,
+      lineHeight: 50,
+      letterSpacing: -0.8,
+      fontVariant: ['tabular-nums'],
+    },
+    subReadout: {
+      color: colors.stageMuted,
+      fontVariant: ['tabular-nums'],
+    },
+    errorCard: { borderColor: colors.negativeBorder, gap: space.md },
+    errorText: { color: colors.negative },
+  });

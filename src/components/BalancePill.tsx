@@ -1,58 +1,110 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { peso } from '../format';
+import { haptic } from '../haptics';
+import { useTheme } from '../hooks';
 import { useStore } from '../store';
-import { colors, radius } from '../theme';
-import { Text } from './ui';
+import { fonts, radius, space, type ThemeColors } from '../theme';
+import { PressableScale, Text } from './ui';
 
 export function BalancePill({ compact = false }: { compact?: boolean }) {
   const balance = useStore((state) => state.wallet.balance);
   const hidden = useStore((state) => state.settings.hideBalance);
   const setHideBalance = useStore((state) => state.setHideBalance);
+  const { colors } = useTheme();
+  const styles = useMemo(() => makeStyles(colors), [colors]);
 
   return (
     <View style={[styles.wrap, compact && styles.compact]}>
-      <View style={styles.labels}>
-        <Text variant="caption" style={styles.caption}>
-          Balance
-        </Text>
+      <PressableScale
+        scaleTo={0.97}
+        accessibilityRole="button"
+        accessibilityLabel={
+          hidden ? 'Show balance' : `Balance ${peso(balance)}, tap to hide`
+        }
+        hitSlop={6}
+        onPress={() => {
+          haptic('selection');
+          setHideBalance(!hidden);
+        }}
+        style={styles.balanceHit}
+      >
         <Text
-          variant="heading"
-          style={styles.value}
+          variant="label"
+          style={[styles.value, compact && styles.valueCompact]}
           numberOfLines={1}
-          accessibilityLabel={`Balance ${hidden ? 'hidden' : peso(balance)}`}
         >
           {hidden ? '₱••••' : peso(balance)}
         </Text>
-      </View>
-      <Pressable
+        <MaterialCommunityIcons
+          name={hidden ? 'eye-off-outline' : 'eye-outline'}
+          size={16}
+          color={colors.muted}
+        />
+      </PressableScale>
+      <PressableScale
+        scaleTo={0.94}
         accessibilityRole="button"
-        accessibilityLabel={hidden ? 'Show balance' : 'Hide balance'}
-        hitSlop={10}
-        onPress={() => setHideBalance(!hidden)}
-        style={({ pressed }) => [styles.eye, pressed && { transform: [{ scale: 0.9 }] }]}
+        accessibilityLabel="Cash in"
+        hitSlop={6}
+        onPress={() => {
+          haptic('light');
+          router.push('/deposit');
+        }}
+        style={styles.addBtn}
       >
-        <MaterialCommunityIcons name={hidden ? 'eye-off' : 'eye'} size={18} color={colors.muted} />
-      </Pressable>
+        <MaterialCommunityIcons
+          name="plus"
+          size={16}
+          color={colors.actionText}
+        />
+      </PressableScale>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: colors.elevated,
-    borderRadius: radius.sm,
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.hairline,
-  },
-  compact: { paddingVertical: 6, paddingHorizontal: 12 },
-  labels: { alignItems: 'flex-end' },
-  caption: { color: colors.muted },
-  value: { fontVariant: ['tabular-nums'] },
-  eye: { padding: 2 },
-});
+const makeStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    wrap: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+      backgroundColor: colors.surface,
+      borderRadius: radius.md,
+      paddingLeft: space.md,
+      paddingRight: space.xs,
+      paddingVertical: space.xs,
+      borderWidth: 1,
+      borderColor: colors.hairlineStrong,
+    },
+    compact: {
+      paddingLeft: space.md,
+    },
+    balanceHit: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+      paddingVertical: space.xs,
+    },
+    value: {
+      color: colors.text,
+      fontFamily: fonts.display,
+      fontSize: 15,
+      lineHeight: 20,
+      fontVariant: ['tabular-nums'],
+    },
+    valueCompact: {
+      fontSize: 14,
+      lineHeight: 18,
+    },
+    addBtn: {
+      width: 28,
+      height: 28,
+      borderRadius: radius.sm,
+      backgroundColor: colors.actionBg,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
