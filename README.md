@@ -10,6 +10,8 @@ Five games: Sulit Wheel, Sulit Slots, Perya Color, Crash, Coin Flip. Plus a ₱1
 
 Portrait-only. Local-only. First launch shows onboarding.
 
+See [docs/codebase-map.md](docs/codebase-map.md) for the codebase map and user flow diagram.
+
 ## Checks
 
 ```bash
