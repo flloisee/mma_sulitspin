@@ -10,7 +10,10 @@
     "backgroundColor": "#F6F3EE",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "infoPlist": {
+        "CADisableMinimumFrameDurationOnPhone": true
+      }
     },
     "android": {
       "predictiveBackGestureEnabled": false,

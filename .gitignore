@@ -42,3 +42,6 @@ yarn-error.*
 
 # macOS resource forks
 ._*
+
+# screenshots
+/docs/screenshots/

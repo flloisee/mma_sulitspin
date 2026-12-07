@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useStore } from './store';
 
-export type HapticKind = 'light' | 'selection' | 'success' | 'error';
+export type HapticKind = 'light' | 'medium' | 'selection' | 'success' | 'error';
 
 export function haptic(kind: HapticKind) {
   if (!useStore.getState().settings.haptics) return;
@@ -12,6 +12,8 @@ export function haptic(kind: HapticKind) {
         ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
         : kind === 'error'
           ? Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-          : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+          : kind === 'medium'
+            ? Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
+            : Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
   run.catch(() => {});
 }

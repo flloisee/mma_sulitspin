@@ -13,15 +13,16 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { maskMobile, peso } from '../format';
 import { haptic } from '../haptics';
 import { useTheme } from '../hooks';
-import { DURATION, EASE_OUT } from '../motion';
+import { DURATION, EASE_OUT, SPRING } from '../motion';
 import { useStore } from '../store';
-import { fonts, radius, space, type ThemeColors } from '../theme';
+import { elevation, fonts, radius, space, type ThemeColors } from '../theme';
 import { Button, Chip, PressableScale, Text } from './ui';
 
 interface Receipt {
@@ -29,6 +30,7 @@ interface Receipt {
   method: string;
   refNo: string;
   at: number;
+  balanceAfter: number;
 }
 
 function ReceiptView({
@@ -46,34 +48,40 @@ function ReceiptView({
 }) {
   const reduced = useReducedMotion();
   const opacity = useSharedValue(0);
-  const scale = useSharedValue(reduced ? 1 : 0.96);
+  const scale = useSharedValue(reduced ? 1 : 0.94);
+  const checkScale = useSharedValue(reduced ? 1 : 0.86);
 
   useEffect(() => {
     opacity.set(withTiming(1, { duration: DURATION.enter, easing: EASE_OUT }));
     if (!reduced) {
-      scale.set(withTiming(1, { duration: DURATION.enter, easing: EASE_OUT }));
+      scale.set(withSpring(1, SPRING.settle));
+      checkScale.set(withSpring(1, SPRING.momentum));
     }
-  }, [opacity, scale, reduced]);
+  }, [opacity, scale, checkScale, reduced]);
 
   const animStyle = useAnimatedStyle(() => ({
     opacity: opacity.get(),
     transform: [{ scale: scale.get() }],
   }));
 
+  const checkAnim = useAnimatedStyle(() => ({
+    transform: [{ scale: checkScale.get() }],
+  }));
+
   return (
     <SafeAreaView edges={['top', 'bottom']} style={styles.screen}>
       <Animated.View style={[styles.receiptWrap, animStyle]}>
-        <View style={styles.check}>
+        <Animated.View style={[styles.check, checkAnim]}>
           <MaterialCommunityIcons
             name="check"
-            size={28}
+            size={30}
             color={colors.positive}
           />
-        </View>
+        </Animated.View>
         <Text variant="label" style={styles.muted}>
           {mode === 'deposit' ? 'Cash in recorded' : 'Cash out recorded'}
         </Text>
-        <Text variant="display" style={styles.receiptAmount}>
+        <Text variant="hero" style={styles.receiptAmount}>
           {peso(receipt.amount)}
         </Text>
         <View style={styles.receiptCard}>
@@ -89,6 +97,14 @@ function ReceiptView({
             </Text>
             <Text variant="label" style={styles.tabular}>
               {mobile ? maskMobile(mobile) : 'Local wallet'}
+            </Text>
+          </View>
+          <View style={[styles.receiptRow, styles.receiptDivider]}>
+            <Text variant="caption" style={styles.muted}>
+              New balance
+            </Text>
+            <Text variant="label" style={[styles.tabular, styles.receiptBal]}>
+              {peso(receipt.balanceAfter)}
             </Text>
           </View>
           <View style={[styles.receiptRow, styles.receiptDivider]}>
@@ -126,14 +142,14 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
   const mobile = useStore((state) => state.session?.mobile ?? '');
   const deposit = useStore((state) => state.deposit);
   const withdraw = useStore((state) => state.withdraw);
-  const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
 
   const methods = useMemo(
     () =>
       [
-        { id: 'GCash', sub: 'E-wallet', badge: 'G', color: colors.gcash },
-        { id: 'Maya', sub: 'E-wallet', badge: 'M', color: colors.maya },
+        { id: 'GCash', sub: 'Instant e-wallet', badge: 'G', color: colors.gcash },
+        { id: 'Maya', sub: 'Instant e-wallet', badge: 'M', color: colors.maya },
         { id: 'Bank', sub: 'InstaPay · BDO / BPI', badge: 'B', color: colors.actionBg },
       ] as const,
     [colors],
@@ -141,6 +157,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
 
   const [method, setMethod] = useState<string>('GCash');
   const [amountText, setAmountText] = useState('');
+  const [focused, setFocused] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [receipt, setReceipt] = useState<Receipt | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,14 +172,20 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
 
   const amount = Number(amountText);
   const whole = Number.isInteger(amount) && amount > 0;
-  const valid = whole && (mode === 'deposit' || amount <= balance);
+  const exceedsWithdraw = mode === 'withdraw' && whole && amount > balance;
+  const valid = whole && !exceedsWithdraw;
   const quick = mode === 'deposit' ? [100, 300, 500, 1000] : [100, 500, 1000];
+  const projectedBalance = whole
+    ? mode === 'deposit'
+      ? balance + amount
+      : Math.max(0, balance - amount)
+    : null;
 
   const submit = () => {
     if (!valid) {
       haptic('error');
       setError(
-        mode === 'withdraw' && whole
+        exceedsWithdraw
           ? 'Amount exceeds available balance'
           : 'Enter a whole peso amount',
       );
@@ -177,7 +200,8 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
         else withdraw(amount, method);
         const now = Date.now();
         const refNo = `SS${String(now).slice(-8)}`;
-        setReceipt({ amount, method, refNo, at: now });
+        const balanceAfter = useStore.getState().wallet.balance;
+        setReceipt({ amount, method, refNo, at: now, balanceAfter });
         haptic('success');
       } catch {
         haptic('error');
@@ -185,7 +209,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
       } finally {
         setProcessing(false);
       }
-    }, mode === 'deposit' ? 900 : 1100);
+    }, mode === 'deposit' ? 420 : 520);
   };
 
   if (receipt !== null) {
@@ -213,16 +237,19 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
             </Text>
             <Text variant="caption" style={styles.muted}>
               {mode === 'deposit'
-                ? 'Add pesos to local wallet'
+                ? `Current balance ${peso(balance)}`
                 : `Available ${peso(balance)}`}
             </Text>
           </View>
           <PressableScale
-            scaleTo={0.94}
+            scaleTo={0.93}
             accessibilityRole="button"
             accessibilityLabel="Close"
             hitSlop={8}
-            onPress={() => router.back()}
+            onPress={() => {
+              haptic('selection');
+              router.back();
+            }}
             style={styles.close}
           >
             <MaterialCommunityIcons name="close" size={18} color={colors.text} />
@@ -244,7 +271,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
                 return (
                   <PressableScale
                     key={item.id}
-                    scaleTo={0.98}
+                    scaleTo={0.985}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                     onPress={() => {
@@ -275,11 +302,17 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
                         {item.sub}
                       </Text>
                     </View>
-                    <MaterialCommunityIcons
-                      name={active ? 'radiobox-marked' : 'radiobox-blank'}
-                      size={18}
-                      color={active ? colors.text : colors.muted}
-                    />
+                    <View
+                      style={[styles.radio, active && styles.radioActive]}
+                    >
+                      {active ? (
+                        <MaterialCommunityIcons
+                          name="check"
+                          size={13}
+                          color={colors.actionText}
+                        />
+                      ) : null}
+                    </View>
                   </PressableScale>
                 );
               })}
@@ -287,17 +320,39 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
           </View>
 
           <View style={styles.field}>
-            <Text variant="label" style={styles.label}>
-              Amount
-            </Text>
-            <View style={styles.amountRow}>
+            <View style={styles.amountHead}>
+              <Text variant="label" style={styles.label}>
+                Amount
+              </Text>
+              {projectedBalance !== null && !exceedsWithdraw ? (
+                <Text variant="caption" style={styles.previewText}>
+                  After: {peso(projectedBalance)}
+                </Text>
+              ) : exceedsWithdraw ? (
+                <Text variant="caption" style={styles.error}>
+                  Exceeds {peso(balance)}
+                </Text>
+              ) : null}
+            </View>
+            <View
+              style={[
+                styles.amountRow,
+                focused && styles.amountFocused,
+                exceedsWithdraw && styles.amountError,
+              ]}
+            >
               <Text variant="display" style={styles.currency}>
                 ₱
               </Text>
               <TextInput
                 accessibilityLabel="Amount in pesos"
                 value={amountText}
-                onChangeText={setAmountText}
+                onChangeText={(next) => {
+                  setError(null);
+                  setAmountText(next.replace(/[^0-9]/g, ''));
+                }}
+                onFocus={() => setFocused(true)}
+                onBlur={() => setFocused(false)}
                 placeholder="0"
                 placeholderTextColor={colors.muted}
                 keyboardType="number-pad"
@@ -313,14 +368,23 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
                 key={value}
                 label={peso(value)}
                 active={amountText === String(value)}
-                onPress={() => setAmountText(String(value))}
+                onPress={() => {
+                  haptic('selection');
+                  setError(null);
+                  setAmountText(String(value));
+                }}
                 style={styles.quickChip}
               />
             ))}
             {mode === 'withdraw' && balance > 0 ? (
               <Chip
                 label="Max"
-                onPress={() => setAmountText(String(balance))}
+                active={amountText === String(balance)}
+                onPress={() => {
+                  haptic('selection');
+                  setError(null);
+                  setAmountText(String(balance));
+                }}
                 style={styles.quickChip}
               />
             ) : null}
@@ -337,8 +401,8 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
               processing
                 ? 'Processing…'
                 : mode === 'deposit'
-                  ? `Cash in via ${method}`
-                  : `Cash out to ${method}`
+                  ? `Cash in${whole ? ` ${peso(amount)}` : ''} via ${method}`
+                  : `Cash out${whole ? ` ${peso(amount)}` : ''} to ${method}`
             }
             variant={mode === 'deposit' ? 'primary' : 'accent'}
             onPress={submit}
@@ -354,7 +418,7 @@ export function MoneySheet({ mode }: { mode: 'deposit' | 'withdraw' }) {
   );
 }
 
-const makeStyles = (colors: ThemeColors) =>
+const makeStyles = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: colors.ink },
     flex: { flex: 1 },
@@ -364,15 +428,15 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: 'space-between',
       paddingHorizontal: space.xl,
       paddingVertical: space.md,
-      borderBottomWidth: 1,
+      borderBottomWidth: StyleSheet.hairlineWidth,
       borderBottomColor: colors.hairline,
       backgroundColor: colors.ink,
     },
-    headerCopy: { gap: space.xs },
+    headerCopy: { gap: 2 },
     close: {
       width: 36,
       height: 36,
-      borderRadius: radius.sm,
+      borderRadius: radius.pill,
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.hairlineStrong,
@@ -385,10 +449,10 @@ const makeStyles = (colors: ThemeColors) =>
       paddingBottom: space.section,
       gap: space.xl,
     },
-    muted: { color: colors.muted },
+    muted: { color: colors.muted, fontVariant: ['tabular-nums'] },
     tabular: { fontVariant: ['tabular-nums'] },
     field: { gap: space.sm },
-    label: { color: colors.secondary },
+    label: { color: colors.secondary, fontFamily: fonts.ui },
     methodList: { gap: space.sm },
     methodCard: {
       flexDirection: 'row',
@@ -399,14 +463,15 @@ const makeStyles = (colors: ThemeColors) =>
       backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.hairline,
+      ...elevation('card', isDark),
     },
     methodActive: {
       borderColor: colors.actionBg,
       backgroundColor: colors.elevated,
     },
     methodBadge: {
-      width: 36,
-      height: 36,
+      width: 38,
+      height: 38,
       borderRadius: radius.sm,
       alignItems: 'center',
       justifyContent: 'center',
@@ -416,29 +481,59 @@ const makeStyles = (colors: ThemeColors) =>
       fontFamily: fonts.uiBold,
       fontSize: 15,
     },
-    methodCopy: { flex: 1, gap: space.xs },
+    methodCopy: { flex: 1, gap: 2 },
+    radio: {
+      width: 22,
+      height: 22,
+      borderRadius: radius.pill,
+      borderWidth: 1.5,
+      borderColor: colors.hairlineStrong,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    radioActive: {
+      backgroundColor: colors.actionBg,
+      borderColor: colors.actionBg,
+    },
+    amountHead: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    previewText: {
+      color: colors.positive,
+      fontFamily: fonts.ui,
+      fontVariant: ['tabular-nums'],
+    },
     amountRow: {
       flexDirection: 'row',
       alignItems: 'center',
       backgroundColor: colors.surface,
       borderRadius: radius.md,
-      borderWidth: 1,
+      borderWidth: 1.5,
       borderColor: colors.hairlineStrong,
       paddingHorizontal: space.lg,
       gap: space.sm,
     },
-    currency: { color: colors.muted, fontSize: 24 },
+    amountFocused: {
+      borderColor: colors.actionBg,
+    },
+    amountError: {
+      borderColor: colors.negative,
+    },
+    currency: { color: colors.muted, fontSize: 26 },
     amountInput: {
       flex: 1,
       color: colors.text,
       fontFamily: fonts.display,
-      fontSize: 32,
+      fontSize: 34,
+      letterSpacing: -0.6,
       paddingVertical: space.md,
       fontVariant: ['tabular-nums'],
     },
     quick: { flexDirection: 'row', gap: space.sm },
     quickChip: { flex: 1 },
-    error: { color: colors.negative },
+    error: { color: colors.negative, fontFamily: fonts.ui },
     footerNote: { color: colors.muted, textAlign: 'center' },
     receiptWrap: {
       flex: 1,
@@ -448,11 +543,11 @@ const makeStyles = (colors: ThemeColors) =>
       gap: space.md,
     },
     check: {
-      width: 56,
-      height: 56,
+      width: 64,
+      height: 64,
       borderRadius: radius.pill,
       backgroundColor: colors.positiveSoft,
-      borderWidth: 1,
+      borderWidth: 1.5,
       borderColor: colors.positiveBorder,
       alignItems: 'center',
       justifyContent: 'center',
@@ -461,10 +556,14 @@ const makeStyles = (colors: ThemeColors) =>
     receiptAmount: {
       color: colors.text,
       fontFamily: fonts.display,
-      fontSize: 36,
-      lineHeight: 42,
-      letterSpacing: -0.6,
+      fontSize: 38,
+      lineHeight: 44,
+      letterSpacing: -0.8,
       fontVariant: ['tabular-nums'],
+    },
+    receiptBal: {
+      color: colors.positive,
+      fontFamily: fonts.uiBold,
     },
     receiptCard: {
       width: '100%',
@@ -474,6 +573,7 @@ const makeStyles = (colors: ThemeColors) =>
       borderColor: colors.hairline,
       paddingHorizontal: space.lg,
       marginTop: space.sm,
+      ...elevation('card', isDark),
     },
     receiptRow: {
       flexDirection: 'row',
@@ -482,7 +582,7 @@ const makeStyles = (colors: ThemeColors) =>
       paddingVertical: space.md,
     },
     receiptDivider: {
-      borderTopWidth: 1,
+      borderTopWidth: StyleSheet.hairlineWidth,
       borderTopColor: colors.hairline,
     },
     done: { alignSelf: 'stretch', marginTop: space.md },

@@ -1,11 +1,25 @@
-import { router } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
-import { GameShell } from '../../src/components/GameShell';
+import Animated, {
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
+import Svg, {
+  Circle,
+  Defs,
+  Line,
+  LinearGradient as SvgGradient,
+  Path,
+  Stop,
+} from 'react-native-svg';
+import { GameShell, type GameError } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
-import { Button, Card, Text } from '../../src/components/ui';
-import { peso } from '../../src/format';
+import { Text } from '../../src/components/ui';
+import { peso, signedPeso } from '../../src/format';
 import { beginnerBestChance } from '../../src/games/config';
 import {
   hasCrashed,
@@ -13,9 +27,16 @@ import {
   sampleCrashPoint,
 } from '../../src/games/crash';
 import { haptic } from '../../src/haptics';
-import { useGameTimers, useSettleOnUnmount, useTheme } from '../../src/hooks';
+import { useSettleOnUnmount, useTheme } from '../../src/hooks';
+import { EASE_OUT } from '../../src/motion';
 import { useStore, type Txn } from '../../src/store';
-import { fonts, radius, space, type ThemeColors } from '../../src/theme';
+import {
+  elevation,
+  fonts,
+  radius,
+  space,
+  type ThemeColors,
+} from '../../src/theme';
 
 interface Round {
   id: string;
@@ -25,8 +46,8 @@ interface Round {
 }
 
 const CHART_W = 300;
-const CHART_H = 152;
-const PAD = 12;
+const CHART_H = 166;
+const PAD = 14;
 
 function buildCurve(mult: number) {
   const progress = Math.min(1, Math.log(Math.max(1, mult)) / Math.log(12));
@@ -40,31 +61,59 @@ function buildCurve(mult: number) {
 }
 
 export default function Crash() {
-  const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
   const [stake, setStake] = useState(20);
   const [busy, setBusy] = useState(false);
   const [multiplier, setMultiplier] = useState(1);
   const [result, setResult] = useState<Txn | null>(null);
   const [showWin, setShowWin] = useState(false);
-  const [error, setError] = useState<{ message: string; deposit: boolean } | null>(null);
+  const [error, setError] = useState<GameError | null>(null);
   const round = useRef<Round | null>(null);
-  const timers = useGameTimers();
+  const raf = useRef<number | null>(null);
+  const reduced = useReducedMotion();
+  const shakeX = useSharedValue(0);
   useSettleOnUnmount('crash');
+
+  const stopLoop = () => {
+    if (raf.current !== null) {
+      cancelAnimationFrame(raf.current);
+      raf.current = null;
+    }
+  };
+
+  useEffect(() => () => stopLoop(), []);
+
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shakeX.get() }],
+  }));
 
   const crashNow = () => {
     const current = round.current;
     if (!current) return;
-    timers.clearIntervalSafe();
+    stopLoop();
+    round.current = null;
     const txn = useStore.getState().finishRound(current.id, 0);
     setResult(txn);
     setBusy(false);
-    haptic('error');
+    haptic('medium');
+    if (!reduced) {
+      shakeX.set(
+        withSequence(
+          withTiming(7, { duration: 40, easing: EASE_OUT }),
+          withTiming(-6, { duration: 45, easing: EASE_OUT }),
+          withTiming(3, { duration: 45, easing: EASE_OUT }),
+          withTiming(0, { duration: 50, easing: EASE_OUT }),
+        ),
+      );
+    }
   };
 
   const start = () => {
     if (busy) return;
-    const bestChance = beginnerBestChance(useStore.getState().wallet.roundsPlayed);
+    const bestChance = beginnerBestChance(
+      useStore.getState().wallet.roundsPlayed,
+    );
     const point = sampleCrashPoint(Math.random, bestChance);
     const begun = useStore.getState().beginRound({ game: 'crash', stake });
     if ('error' in begun) {
@@ -83,15 +132,21 @@ export default function Crash() {
     setShowWin(false);
     setMultiplier(1);
     setBusy(true);
+    haptic('light');
 
-    timers.setIntervalSafe(() => {
+    const tick = () => {
       const current = round.current;
       if (!current) return;
       const elapsed = Date.now() - current.startedAt;
       const value = multiplierAt(elapsed, current.point);
       setMultiplier(value);
-      if (hasCrashed(elapsed, current.point)) crashNow();
-    }, 60);
+      if (hasCrashed(elapsed, current.point)) {
+        crashNow();
+        return;
+      }
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
   };
 
   const cashOut = () => {
@@ -103,7 +158,8 @@ export default function Crash() {
       crashNow();
       return;
     }
-    timers.clearIntervalSafe();
+    stopLoop();
+    round.current = null;
     const payout = Math.floor(current.stake * value);
     const txn = useStore.getState().finishRound(current.id, payout);
     setResult(txn);
@@ -116,6 +172,7 @@ export default function Crash() {
   const bust = result?.game === 'crash' && result.payout === 0;
   const cashedOut = result?.game === 'crash' && result.payout > 0;
   const livePayout = Math.floor(stake * multiplier);
+  const liveProfit = livePayout - stake;
   const curve = buildCurve(multiplier);
   const strokeColor = bust
     ? '#E5584F'
@@ -133,34 +190,60 @@ export default function Crash() {
       onStake={setStake}
       busy={busy}
       actionLabel={busy ? `Cash out ${peso(livePayout)}` : 'Place bet'}
-      actionVariant={busy ? 'crimson' : 'accent'}
+      actionVariant={busy ? 'positive' : 'accent'}
       onAction={busy ? cashOut : start}
       actionLoading={false}
       result={result}
+      error={error}
       overlay={
         showWin && result ? (
           <WinOverlay txn={result} onClose={() => setShowWin(false)} />
         ) : undefined
       }
     >
-      <View style={[styles.stage, bust && styles.stageBust]}>
+      <Animated.View style={[styles.stage, bust && styles.stageBust, shakeStyle]}>
+        <LinearGradient
+          colors={[colors.stageSurface, colors.stageBg, colors.stageDeep]}
+          locations={[0, 0.45, 1]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         <View style={styles.stageTop}>
-          <Text variant="caption" style={styles.statusText}>
-            {busy
-              ? 'Climbing'
-              : bust
-                ? 'Crashed'
-                : cashedOut
-                  ? 'Cashed out'
-                  : 'Ready'}
-          </Text>
-          <Text variant="caption" style={styles.capText}>
+          <View style={styles.statusPill}>
+            <View
+              style={[
+                styles.statusDot,
+                { backgroundColor: strokeColor },
+              ]}
+            />
+            <Text variant="micro" style={styles.statusText}>
+              {busy
+                ? 'Live'
+                : bust
+                  ? 'Crashed'
+                  : cashedOut
+                    ? 'Cashed out'
+                    : 'Ready'}
+            </Text>
+          </View>
+          <Text variant="micro" style={styles.capText}>
             Max 50x
           </Text>
         </View>
 
         <View style={styles.chartWrap}>
-          <Svg width="100%" height={CHART_H} viewBox={`0 0 ${CHART_W} ${CHART_H}`}>
+          <Svg
+            width="100%"
+            height={CHART_H}
+            viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+          >
+            <Defs>
+              <SvgGradient id="crashFill" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0%" stopColor={strokeColor} stopOpacity="0.34" />
+                <Stop offset="100%" stopColor={strokeColor} stopOpacity="0.02" />
+              </SvgGradient>
+            </Defs>
             {[0.25, 0.5, 0.75, 1].map((step) => {
               const y = PAD + (1 - step) * (CHART_H - PAD * 2);
               return (
@@ -175,24 +258,24 @@ export default function Crash() {
                 />
               );
             })}
-            <Path
-              d={curve.area}
-              fill={
-                bust
-                  ? 'rgba(229,88,79,0.16)'
-                  : busy
-                    ? 'rgba(76,195,138,0.16)'
-                    : 'rgba(229,169,36,0.12)'
-              }
-            />
+            <Path d={curve.area} fill="url(#crashFill)" />
             <Path
               d={curve.line}
               fill="none"
               stroke={strokeColor}
-              strokeWidth={2.5}
+              strokeWidth={2.8}
               strokeLinecap="round"
             />
-            <Circle cx={curve.endX} cy={curve.endY} r={4.5} fill={strokeColor} />
+            {busy ? (
+              <Circle
+                cx={curve.endX}
+                cy={curve.endY}
+                r={10}
+                fill={strokeColor}
+                opacity={0.22}
+              />
+            ) : null}
+            <Circle cx={curve.endX} cy={curve.endY} r={4.8} fill={strokeColor} />
           </Svg>
 
           <View pointerEvents="none" style={styles.readoutOverlay}>
@@ -214,7 +297,7 @@ export default function Crash() {
             </Text>
             <Text variant="caption" style={styles.subReadout}>
               {busy
-                ? `Current payout ${peso(livePayout)}`
+                ? `${peso(livePayout)} (${signedPeso(liveProfit)})`
                 : bust
                   ? 'Round busted'
                   : cashedOut
@@ -223,35 +306,22 @@ export default function Crash() {
             </Text>
           </View>
         </View>
-      </View>
-
-      {error ? (
-        <Card style={styles.errorCard}>
-          <Text variant="caption" style={styles.errorText}>
-            {error.message}
-          </Text>
-          {error.deposit ? (
-            <Button
-              title="Cash in"
-              variant="ghost"
-              onPress={() => router.push('/deposit')}
-            />
-          ) : null}
-        </Card>
-      ) : null}
+      </Animated.View>
     </GameShell>
   );
 }
 
-const makeStyles = (colors: ThemeColors) =>
+const makeStyles = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
     stage: {
-      backgroundColor: colors.stageBg,
-      borderRadius: radius.lg,
+      borderRadius: radius.xl,
       borderWidth: 1,
       borderColor: colors.stageHairline,
+      borderTopColor: colors.stageHighlight,
       padding: space.xl,
       gap: space.md,
+      overflow: 'hidden',
+      ...elevation('stage', isDark),
     },
     stageBust: {
       borderColor: colors.negativeBorder,
@@ -261,7 +331,23 @@ const makeStyles = (colors: ThemeColors) =>
       alignItems: 'center',
       justifyContent: 'space-between',
     },
-    statusText: { color: colors.stageText },
+    statusPill: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+      paddingHorizontal: space.sm + 2,
+      paddingVertical: 4,
+      borderRadius: radius.pill,
+      backgroundColor: 'rgba(255,255,255,0.06)',
+      borderWidth: 1,
+      borderColor: colors.stageHairline,
+    },
+    statusDot: {
+      width: 6,
+      height: 6,
+      borderRadius: radius.pill,
+    },
+    statusText: { color: colors.stageText, fontFamily: fonts.uiBold },
     capText: {
       color: colors.stageMuted,
       fontVariant: ['tabular-nums'],
@@ -269,7 +355,7 @@ const makeStyles = (colors: ThemeColors) =>
     chartWrap: {
       height: CHART_H,
       borderRadius: radius.md,
-      backgroundColor: colors.stageSurface,
+      backgroundColor: '#0D0C0A',
       borderWidth: 1,
       borderColor: colors.stageHairline,
       overflow: 'hidden',
@@ -278,20 +364,18 @@ const makeStyles = (colors: ThemeColors) =>
     readoutOverlay: {
       position: 'absolute',
       left: space.lg,
-      top: space.lg,
-      gap: space.xs,
+      top: space.md,
+      gap: 2,
     },
     value: {
       fontFamily: fonts.display,
       fontSize: 44,
-      lineHeight: 50,
-      letterSpacing: -0.8,
+      lineHeight: 48,
+      letterSpacing: -1,
       fontVariant: ['tabular-nums'],
     },
     subReadout: {
       color: colors.stageMuted,
       fontVariant: ['tabular-nums'],
     },
-    errorCard: { borderColor: colors.negativeBorder, gap: space.md },
-    errorText: { color: colors.negative },
   });

@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
@@ -10,7 +11,7 @@ import { multiplierText, peso, signedPeso } from '../format';
 import { useTheme } from '../hooks';
 import { DURATION, EASE_OUT } from '../motion';
 import type { Txn } from '../store';
-import { radius, space, type ThemeColors } from '../theme';
+import { fonts, radius, space, type ThemeColors } from '../theme';
 import { Text } from './ui';
 
 export function ResultBanner({ txn }: { txn: Txn }) {
@@ -18,20 +19,25 @@ export function ResultBanner({ txn }: { txn: Txn }) {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const reduced = useReducedMotion();
   const opacity = useSharedValue(0);
-  const translateY = useSharedValue(6);
+  const translateY = useSharedValue(reduced ? 0 : 6);
+  const scale = useSharedValue(reduced ? 1 : 0.97);
 
   useEffect(() => {
     opacity.set(0);
     translateY.set(reduced ? 0 : 6);
+    scale.set(reduced ? 1 : 0.97);
     opacity.set(withTiming(1, { duration: DURATION.enter, easing: EASE_OUT }));
     if (!reduced) {
-      translateY.set(withTiming(0, { duration: DURATION.enter, easing: EASE_OUT }));
+      translateY.set(
+        withTiming(0, { duration: DURATION.enter, easing: EASE_OUT }),
+      );
+      scale.set(withTiming(1, { duration: DURATION.enter, easing: EASE_OUT }));
     }
-  }, [txn.id, reduced, opacity, translateY]);
+  }, [txn.id, reduced, opacity, translateY, scale]);
 
   const enterStyle = useAnimatedStyle(() => ({
     opacity: opacity.get(),
-    transform: [{ translateY: translateY.get() }],
+    transform: [{ translateY: translateY.get() }, { scale: scale.get() }],
   }));
 
   const won = txn.payout > 0;
@@ -41,6 +47,16 @@ export function ResultBanner({ txn }: { txn: Txn }) {
     : crashed
       ? 'Crashed'
       : 'No win';
+  const toneColor = won
+    ? colors.positive
+    : crashed
+      ? colors.negative
+      : colors.secondary;
+  const iconName = won
+    ? 'check-circle'
+    : crashed
+      ? 'alert-circle'
+      : 'minus-circle-outline';
 
   return (
     <Animated.View
@@ -52,18 +68,12 @@ export function ResultBanner({ txn }: { txn: Txn }) {
       ]}
     >
       <View style={styles.row}>
-        <Text
-          variant="heading"
-          style={{
-            color: won
-              ? colors.positive
-              : crashed
-                ? colors.negative
-                : colors.secondary,
-          }}
-        >
-          {title}
-        </Text>
+        <View style={styles.titleRow}>
+          <MaterialCommunityIcons name={iconName} size={18} color={toneColor} />
+          <Text variant="heading" style={{ color: toneColor }}>
+            {title}
+          </Text>
+        </View>
         <Text
           variant="heading"
           style={[
@@ -108,6 +118,11 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: 'space-between',
       gap: space.md,
     },
-    net: { fontVariant: ['tabular-nums'] },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: space.sm,
+    },
+    net: { fontFamily: fonts.display, fontVariant: ['tabular-nums'] },
     detail: { color: colors.secondary, fontVariant: ['tabular-nums'] },
   });

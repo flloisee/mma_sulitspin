@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { multiplierText, signedPeso } from '../format';
 import type { GameId } from '../games/config';
 import { useTheme } from '../hooks';
 import { useStore } from '../store';
-import { radius, space, type ThemeColors } from '../theme';
+import { fonts, radius, space, type ThemeColors } from '../theme';
 import { Text } from './ui';
 
 export function LastRounds({ game }: { game: GameId }) {
@@ -13,48 +13,75 @@ export function LastRounds({ game }: { game: GameId }) {
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const rounds = ledger
     .filter((txn) => txn.kind === 'round' && txn.game === game)
-    .slice(0, 5);
+    .slice(0, 8);
 
   return (
     <View style={styles.wrap}>
-      <Text variant="caption" style={styles.title}>
-        Recent rounds
-      </Text>
-      <View style={styles.row}>
-        {rounds.length === 0 ? (
-          <Text variant="caption" style={styles.empty}>
-            No rounds yet
+      <View style={styles.head}>
+        <Text variant="caption" style={styles.title}>
+          Recent rounds
+        </Text>
+        {rounds.length > 0 ? (
+          <Text variant="micro" style={styles.count}>
+            Last {rounds.length}
           </Text>
-        ) : (
-          rounds.map((txn) => {
+        ) : null}
+      </View>
+
+      {rounds.length === 0 ? (
+        <View style={styles.emptyBox}>
+          <Text variant="caption" style={styles.empty}>
+            No rounds yet · Results appear here
+          </Text>
+        </View>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.row}
+        >
+          {rounds.map((txn, index) => {
             const win = txn.payout > 0;
+            const latest = index === 0;
             return (
               <View
                 key={txn.id}
-                style={[styles.pill, win ? styles.win : styles.loss]}
+                style={[
+                  styles.pill,
+                  win ? styles.win : styles.loss,
+                  latest && styles.latest,
+                ]}
                 accessibilityLabel={
                   win
                     ? `Won ${multiplierText(txn.payout / txn.stake)}`
                     : 'Lost round'
                 }
               >
-                <Text
-                  variant="label"
-                  style={[
-                    styles.mult,
-                    { color: win ? colors.positive : colors.muted },
-                  ]}
-                >
-                  {win ? multiplierText(txn.payout / txn.stake) : '0x'}
-                </Text>
-                <Text variant="caption" style={styles.net}>
+                <View style={styles.pillTop}>
+                  <View
+                    style={[
+                      styles.dot,
+                      { backgroundColor: win ? colors.positive : colors.muted },
+                    ]}
+                  />
+                  <Text
+                    variant="label"
+                    style={[
+                      styles.mult,
+                      { color: win ? colors.positive : colors.secondary },
+                    ]}
+                  >
+                    {win ? multiplierText(txn.payout / txn.stake) : '0x'}
+                  </Text>
+                </View>
+                <Text variant="micro" style={styles.net}>
                   {signedPeso(txn.amount)}
                 </Text>
               </View>
             );
-          })
-        )}
-      </View>
+          })}
+        </ScrollView>
+      )}
     </View>
   );
 }
@@ -62,17 +89,44 @@ export function LastRounds({ game }: { game: GameId }) {
 const makeStyles = (colors: ThemeColors) =>
   StyleSheet.create({
     wrap: { gap: space.sm },
-    title: { color: colors.muted },
-    row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' },
+    head: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    title: { color: colors.muted, fontFamily: fonts.ui },
+    count: { color: colors.muted, fontVariant: ['tabular-nums'] },
+    row: { flexDirection: 'row', gap: space.sm },
+    emptyBox: {
+      borderRadius: radius.md,
+      borderWidth: 1,
+      borderColor: colors.hairline,
+      backgroundColor: colors.surface,
+      paddingHorizontal: space.md,
+      paddingVertical: space.md,
+    },
     empty: { color: colors.muted },
     pill: {
-      borderRadius: radius.sm,
+      borderRadius: radius.md,
       paddingHorizontal: space.md,
       paddingVertical: space.sm,
       alignItems: 'center',
       borderWidth: 1,
-      minWidth: 64,
-      gap: space.xs,
+      minWidth: 74,
+      gap: 2,
+    },
+    latest: {
+      borderWidth: 1.5,
+    },
+    pillTop: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 5,
+    },
+    dot: {
+      width: 6,
+      height: 6,
+      borderRadius: radius.pill,
     },
     win: {
       borderColor: colors.positiveBorder,
@@ -82,6 +136,6 @@ const makeStyles = (colors: ThemeColors) =>
       borderColor: colors.hairline,
       backgroundColor: colors.surface,
     },
-    mult: { fontVariant: ['tabular-nums'] },
+    mult: { fontFamily: fonts.uiBold, fontVariant: ['tabular-nums'] },
     net: { color: colors.secondary, fontVariant: ['tabular-nums'] },
   });

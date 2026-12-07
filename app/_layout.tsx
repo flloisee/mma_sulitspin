@@ -67,8 +67,22 @@ export default function RootLayout() {
             <Stack.Screen name="game/color" />
             <Stack.Screen name="game/crash" />
             <Stack.Screen name="game/coinflip" />
-            <Stack.Screen name="deposit" options={{ presentation: 'modal' }} />
-            <Stack.Screen name="withdraw" options={{ presentation: 'modal' }} />
+            <Stack.Screen
+              name="deposit"
+              options={{
+                presentation: 'formSheet',
+                sheetGrabberVisible: true,
+                sheetCornerRadius: 24,
+              }}
+            />
+            <Stack.Screen
+              name="withdraw"
+              options={{
+                presentation: 'formSheet',
+                sheetGrabberVisible: true,
+                sheetCornerRadius: 24,
+              }}
+            />
           </Stack.Protected>
         </Stack>
         <VipToast />

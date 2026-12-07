@@ -1,5 +1,5 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import type { ComponentProps } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -7,11 +7,12 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import { GameShell } from '../../src/components/GameShell';
+import { GameShell, type GameError } from '../../src/components/GameShell';
 import { WinOverlay } from '../../src/components/WinOverlay';
-import { Button, Card, Text } from '../../src/components/ui';
+import { Text } from '../../src/components/ui';
 import {
   beginnerBestChance,
   SLOT_SYMBOLS,
@@ -20,9 +21,15 @@ import {
 import { randomSlotSymbol, spinSlots } from '../../src/games/slots';
 import { haptic } from '../../src/haptics';
 import { useGameTimers, useSettleOnUnmount, useTheme } from '../../src/hooks';
-import { DURATION, EASE_OUT } from '../../src/motion';
+import { DURATION, EASE_OUT, SPRING } from '../../src/motion';
 import { useStore, type Txn } from '../../src/store';
-import { fonts, radius, space, type ThemeColors } from '../../src/theme';
+import {
+  elevation,
+  fonts,
+  radius,
+  space,
+  type ThemeColors,
+} from '../../src/theme';
 
 const INITIAL: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = [
   'cherry',
@@ -48,27 +55,40 @@ function symbol(id: SlotSymbolId) {
 function ReelCell({
   id,
   index,
+  spinning,
   lockPulse,
   winning,
   styles,
 }: {
   id: SlotSymbolId;
   index: number;
+  spinning: boolean;
   lockPulse: number;
   winning: boolean;
   styles: ReturnType<typeof makeStyles>;
 }) {
   const reduced = useReducedMotion();
   const offset = useSharedValue(0);
+  const opacity = useSharedValue(1);
   const item = symbol(id);
 
   useEffect(() => {
+    opacity.set(
+      withTiming(spinning ? 0.65 : 1, {
+        duration: DURATION.press,
+        easing: EASE_OUT,
+      }),
+    );
+  }, [spinning, opacity]);
+
+  useEffect(() => {
     if (lockPulse === 0 || reduced) return;
-    offset.set(-8);
-    offset.set(withTiming(0, { duration: DURATION.state, easing: EASE_OUT }));
+    offset.set(-16);
+    offset.set(withSpring(0, SPRING.reel));
   }, [lockPulse, reduced, offset]);
 
   const animStyle = useAnimatedStyle(() => ({
+    opacity: opacity.get(),
     transform: [{ translateY: offset.get() }],
   }));
 
@@ -77,13 +97,19 @@ function ReelCell({
       style={[styles.reel, winning && styles.reelWin]}
       accessibilityLabel={`Reel ${index + 1}: ${item.label}`}
     >
+      <LinearGradient
+        pointerEvents="none"
+        colors={['rgba(0,0,0,0.52)', 'rgba(0,0,0,0)', 'rgba(0,0,0,0.52)']}
+        locations={[0, 0.5, 1]}
+        style={StyleSheet.absoluteFill}
+      />
       <Animated.View style={[styles.reelInner, animStyle]}>
         <MaterialCommunityIcons
           name={SLOT_ICONS[id]}
-          size={40}
+          size={42}
           color={item.color}
         />
-        <Text variant="caption" style={styles.reelLabel}>
+        <Text variant="micro" style={styles.reelLabel}>
           {item.label}
         </Text>
       </Animated.View>
@@ -92,16 +118,17 @@ function ReelCell({
 }
 
 export default function Slots() {
-  const { colors } = useTheme();
-  const styles = useMemo(() => makeStyles(colors), [colors]);
+  const { colors, isDark } = useTheme();
+  const styles = useMemo(() => makeStyles(colors, isDark), [colors, isDark]);
   const [stake, setStake] = useState(10);
   const [busy, setBusy] = useState(false);
+  const [lockedCount, setLockedCount] = useState(3);
   const [reels, setReels] =
     useState<[SlotSymbolId, SlotSymbolId, SlotSymbolId]>(INITIAL);
   const [pulses, setPulses] = useState<[number, number, number]>([0, 0, 0]);
   const [result, setResult] = useState<Txn | null>(null);
   const [showWin, setShowWin] = useState(false);
-  const [error, setError] = useState<{ message: string; deposit: boolean } | null>(null);
+  const [error, setError] = useState<GameError | null>(null);
   const reduced = useReducedMotion();
   const timers = useGameTimers();
   useSettleOnUnmount('slots');
@@ -110,13 +137,16 @@ export default function Slots() {
     const txn = useStore.getState().finishRound(id);
     setResult(txn);
     setBusy(false);
+    setLockedCount(3);
     if (txn.payout > 0) haptic('success');
     if (txn.payout >= txn.stake * 10) setShowWin(true);
   };
 
   const spin = () => {
     if (busy) return;
-    const bestChance = beginnerBestChance(useStore.getState().wallet.roundsPlayed);
+    const bestChance = beginnerBestChance(
+      useStore.getState().wallet.roundsPlayed,
+    );
     const outcome = spinSlots(Math.random, bestChance);
     const payout = Math.floor(stake * outcome.multiplier);
     const begun = useStore.getState().beginRound({ game: 'slots', stake, payout });
@@ -132,8 +162,10 @@ export default function Slots() {
 
     setError(null);
     setBusy(true);
+    setLockedCount(0);
     setResult(null);
     setShowWin(false);
+    haptic('light');
 
     if (reduced) {
       setReels(outcome.symbols);
@@ -148,12 +180,13 @@ export default function Slots() {
         for (let i = locked; i < 3; i += 1) next[i] = randomSlotSymbol(Math.random);
         return next;
       });
-    }, 70);
+    }, 65);
 
-    const stops = [840, 1280, 1720];
+    const stops = [760, 1180, 1600];
     outcome.symbols.forEach((id, index) => {
       timers.setTimeoutSafe(() => {
         locked = index + 1;
+        setLockedCount(locked);
         setReels((current) => {
           const next: [SlotSymbolId, SlotSymbolId, SlotSymbolId] = [...current];
           next[index] = id;
@@ -164,16 +197,17 @@ export default function Slots() {
           next[index] = next[index]! + 1;
           return next;
         });
-        haptic('selection');
+        haptic(index === 2 ? 'medium' : 'selection');
         if (index === 2) {
           timers.clearIntervalSafe();
-          timers.setTimeoutSafe(() => finish(begun.id), 240);
+          timers.setTimeoutSafe(() => finish(begun.id), 220);
         }
       }, stops[index]!);
     });
   };
 
   const winning = (result?.payout ?? 0) > 0;
+  const winSymbol = winning ? reels[0] : null;
 
   return (
     <GameShell
@@ -185,6 +219,7 @@ export default function Slots() {
       actionLabel={busy ? 'Spinning…' : 'Spin reels'}
       onAction={spin}
       result={result}
+      error={error}
       overlay={
         showWin && result ? (
           <WinOverlay txn={result} onClose={() => setShowWin(false)} />
@@ -192,13 +227,22 @@ export default function Slots() {
       }
     >
       <View style={styles.cabinet}>
+        <LinearGradient
+          colors={[colors.stageSurface, colors.stageBg, colors.stageDeep]}
+          locations={[0, 0.45, 1]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
         <View style={styles.cabinetHead}>
           <Text variant="caption" style={styles.marqueeTitle}>
             Triple 777 jackpot
           </Text>
-          <Text variant="caption" style={styles.marqueeMult}>
-            250x
-          </Text>
+          <View style={styles.marqueeBadge}>
+            <Text variant="micro" style={styles.marqueeMult}>
+              250x
+            </Text>
+          </View>
         </View>
 
         <View style={styles.reelBay}>
@@ -212,6 +256,7 @@ export default function Slots() {
                 key={index}
                 id={id}
                 index={index}
+                spinning={busy && index >= lockedCount}
                 lockPulse={pulses[index]!}
                 winning={winning}
                 styles={styles}
@@ -221,48 +266,44 @@ export default function Slots() {
         </View>
 
         <View style={styles.paytable}>
-          {SLOT_SYMBOLS.map((item) => (
-            <View key={item.id} style={styles.payCell}>
-              <MaterialCommunityIcons
-                name={SLOT_ICONS[item.id]}
-                size={16}
-                color={item.color}
-              />
-              <Text variant="caption" style={styles.payMult}>
-                {item.payout}x
-              </Text>
-            </View>
-          ))}
+          {SLOT_SYMBOLS.map((item) => {
+            const hit = winSymbol === item.id;
+            return (
+              <View
+                key={item.id}
+                style={[styles.payCell, hit && styles.payCellHit]}
+              >
+                <MaterialCommunityIcons
+                  name={SLOT_ICONS[item.id]}
+                  size={16}
+                  color={item.color}
+                />
+                <Text
+                  variant="micro"
+                  style={[styles.payMult, hit && styles.payMultHit]}
+                >
+                  {item.payout}x
+                </Text>
+              </View>
+            );
+          })}
         </View>
       </View>
-
-      {error ? (
-        <Card style={styles.errorCard}>
-          <Text variant="caption" style={styles.errorText}>
-            {error.message}
-          </Text>
-          {error.deposit ? (
-            <Button
-              title="Cash in"
-              variant="ghost"
-              onPress={() => router.push('/deposit')}
-            />
-          ) : null}
-        </Card>
-      ) : null}
     </GameShell>
   );
 }
 
-const makeStyles = (colors: ThemeColors) =>
+const makeStyles = (colors: ThemeColors, isDark: boolean) =>
   StyleSheet.create({
     cabinet: {
-      backgroundColor: colors.stageBg,
-      borderRadius: radius.lg,
+      borderRadius: radius.xl,
       borderWidth: 1,
       borderColor: colors.stageHairline,
+      borderTopColor: colors.stageHighlight,
       padding: space.xl,
       gap: space.md,
+      overflow: 'hidden',
+      ...elevation('stage', isDark),
     },
     cabinetHead: {
       flexDirection: 'row',
@@ -270,13 +311,21 @@ const makeStyles = (colors: ThemeColors) =>
       justifyContent: 'space-between',
     },
     marqueeTitle: { color: colors.stageMuted },
+    marqueeBadge: {
+      paddingHorizontal: space.sm + 2,
+      paddingVertical: 4,
+      borderRadius: radius.pill,
+      backgroundColor: colors.accentSoft,
+      borderWidth: 1,
+      borderColor: colors.accentBorder,
+    },
     marqueeMult: {
       color: colors.accentBright,
       fontFamily: fonts.uiBold,
       fontVariant: ['tabular-nums'],
     },
     reelBay: {
-      backgroundColor: colors.stageSurface,
+      backgroundColor: '#0D0C0A',
       borderRadius: radius.md,
       borderWidth: 1,
       borderColor: colors.stageHairline,
@@ -295,12 +344,17 @@ const makeStyles = (colors: ThemeColors) =>
       height: 2,
       backgroundColor: colors.accentBright,
     },
-    reels: { flexDirection: 'row', gap: space.sm, justifyContent: 'center', zIndex: 2 },
+    reels: {
+      flexDirection: 'row',
+      gap: space.sm,
+      justifyContent: 'center',
+      zIndex: 2,
+    },
     reel: {
       flex: 1,
-      height: 112,
+      height: 118,
       borderRadius: radius.sm,
-      backgroundColor: colors.stageBg,
+      backgroundColor: colors.stageSurface,
       borderWidth: 1,
       borderColor: colors.stageHairline,
       overflow: 'hidden',
@@ -310,7 +364,7 @@ const makeStyles = (colors: ThemeColors) =>
     reelInner: {
       alignItems: 'center',
       justifyContent: 'center',
-      gap: space.xs,
+      gap: 6,
     },
     reelWin: {
       borderColor: colors.accentBright,
@@ -319,24 +373,30 @@ const makeStyles = (colors: ThemeColors) =>
     reelLabel: { color: colors.stageMuted },
     paytable: {
       flexDirection: 'row',
-      gap: space.xs,
+      gap: 6,
     },
     payCell: {
       flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'center',
-      gap: space.xs,
+      gap: 4,
       paddingVertical: space.sm,
       borderRadius: radius.sm,
       backgroundColor: colors.stageSurface,
       borderWidth: 1,
       borderColor: colors.stageHairline,
     },
+    payCellHit: {
+      borderColor: colors.accentBright,
+      backgroundColor: colors.accentSoft,
+    },
     payMult: {
       color: colors.stageText,
       fontVariant: ['tabular-nums'],
     },
-    errorCard: { borderColor: colors.negativeBorder, gap: space.md },
-    errorText: { color: colors.negative },
+    payMultHit: {
+      color: colors.accentBright,
+      fontFamily: fonts.uiBold,
+    },
   });

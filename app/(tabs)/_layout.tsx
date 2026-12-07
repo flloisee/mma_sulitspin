@@ -1,37 +1,47 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { haptic } from '../../src/haptics';
 import { useTheme } from '../../src/hooks';
-import { fonts, space } from '../../src/theme';
+import { fonts, radius, space } from '../../src/theme';
 
 function TabIcon({
   name,
   focused,
   activeColor,
   inactiveColor,
+  pillBg,
 }: {
   name: ComponentProps<typeof MaterialCommunityIcons>['name'];
   focused: boolean;
   activeColor: string;
   inactiveColor: string;
+  pillBg: string;
 }) {
   return (
-    <MaterialCommunityIcons
-      name={name}
-      size={20}
-      color={focused ? activeColor : inactiveColor}
-    />
+    <View style={[styles.pill, focused && { backgroundColor: pillBg }]}>
+      <MaterialCommunityIcons
+        name={name}
+        size={21}
+        color={focused ? activeColor : inactiveColor}
+      />
+    </View>
   );
 }
 
 export default function TabsLayout() {
   const { colors, isDark } = useTheme();
-  const activeColor = isDark ? colors.accent : colors.accentText;
+  const activeColor = isDark ? colors.accentBright : colors.accentText;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.ink }}>
       <Tabs
+        screenListeners={{
+          tabPress: () => {
+            haptic('selection');
+          },
+        }}
         screenOptions={{
           headerShown: false,
           animation: 'none',
@@ -39,15 +49,19 @@ export default function TabsLayout() {
           tabBarStyle: {
             backgroundColor: colors.surface,
             borderTopColor: colors.hairline,
-            borderTopWidth: 1,
-            paddingTop: space.sm,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            paddingTop: space.xs + 2,
           },
           tabBarActiveTintColor: activeColor,
           tabBarInactiveTintColor: colors.muted,
+          tabBarItemStyle: {
+            gap: 2,
+          },
           tabBarLabelStyle: {
             fontFamily: fonts.ui,
-            fontSize: 12,
-            lineHeight: 16,
+            fontSize: 11,
+            lineHeight: 14,
+            letterSpacing: 0.15,
           },
         }}
       >
@@ -62,6 +76,7 @@ export default function TabsLayout() {
                 focused={focused}
                 activeColor={activeColor}
                 inactiveColor={colors.muted}
+                pillBg={colors.accentSoft}
               />
             ),
           }}
@@ -69,14 +84,15 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="games"
           options={{
-            title: 'Games',
-            tabBarAccessibilityLabel: 'Games tab',
+            title: 'Tables',
+            tabBarAccessibilityLabel: 'Tables tab',
             tabBarIcon: ({ focused }) => (
               <TabIcon
                 name={focused ? 'cards-playing' : 'cards-playing-outline'}
                 focused={focused}
                 activeColor={activeColor}
                 inactiveColor={colors.muted}
+                pillBg={colors.accentSoft}
               />
             ),
           }}
@@ -92,6 +108,7 @@ export default function TabsLayout() {
                 focused={focused}
                 activeColor={activeColor}
                 inactiveColor={colors.muted}
+                pillBg={colors.accentSoft}
               />
             ),
           }}
@@ -107,6 +124,7 @@ export default function TabsLayout() {
                 focused={focused}
                 activeColor={activeColor}
                 inactiveColor={colors.muted}
+                pillBg={colors.accentSoft}
               />
             ),
           }}
@@ -115,3 +133,13 @@ export default function TabsLayout() {
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  pill: {
+    width: 46,
+    height: 28,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
