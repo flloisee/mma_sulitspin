@@ -45,3 +45,5 @@ yarn-error.*
 
 # screenshots
 /docs/screenshots/
+
+.agents/
