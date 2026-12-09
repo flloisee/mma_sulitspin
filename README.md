@@ -1,6 +1,6 @@
 # SulitSpin
 
-**Run it in 2 commands:** `npm install`, then `npx expo start`. Scan the QR with Expo Go. Takes about 2 minutes.
+**Run it in 2 commands:** `npm install`, then `npm start`. Scan the QR with Expo Go. Takes about 2 minutes.
 
 ## What it is
 
@@ -23,17 +23,13 @@ Tests cover the pure game evaluators in `src/games/`, the wallet store in `src/s
 
 ## Dev notifications
 
-Trigger local OS notifications on your phone from a second terminal over Wi-Fi (`__DEV__` only; disabled in production builds).
+Trigger local OS notifications on your phone over Wi-Fi (`__DEV__` only; disabled in production builds).
 
-1. Start `npx expo start` and open the app in Expo Go on the same Wi-Fi network (allow notifications when prompted).
-2. In a second terminal, run:
+`npm start` launches a unified TUI with both Expo and the notification server side by side (or run `npx expo start` and `npm run notify` in separate terminals).
 
-```bash
-npm run notify
-```
-
-3. Wait for `Phone connected (<ip>).` (press `r` in Expo's terminal to reload if the app was already open).
-4. Press `1`, `2`, or `3` (`q` to quit):
+1. Run `npm start` and open the app in Expo Go on the same Wi-Fi network (allow notifications when prompted).
+2. Wait for `● 1 CONNECTED` in the Notify Server panel (press `r` to reload if the app was already open).
+3. Press `1`, `2`, or `3` (`Tab` to switch focus, `↑`/`↓` to scroll, `q` to quit):
    - `1` → `BONUS UNLOCKED!`
    - `2` → `WELCOME BACK, BERTING_VIP! YOUR BONUS IS WAITING.`
    - `3` → `WE MISS YOU, JOMAR! ₱200 FREE SPINS.`
